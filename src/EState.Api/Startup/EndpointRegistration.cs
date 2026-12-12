@@ -1,13 +1,26 @@
 using EState.Api.Modules.Health;
-using EState.Api.Modules.Listings;
+using EState.Api.Modules.Listings.Endpoints;
+using EState.Api.Modules.Users.Endpoints;
+using EState.Api.Shared.Endpoints;
 
 namespace EState.Api.Startup;
 
 internal static class EndpointRegistration
 {
-	public static void ConfigureEndpoints(this IEndpointRouteBuilder app)
+	public static void RegisterEndpoints(this IEndpointRouteBuilder app)
 	{
-		app.MapListingsEndpoints();
-		app.MapHealthEndpoints();
+		foreach (var module in Modules())
+		{
+			module.MapEndpoints(app);
+		}
+	}
+
+	private static ApiEndpoint[] Modules()
+	{
+		return [
+			new HealthEndpoints(),
+			new ListingEndpoints(),
+			new UsersEndpoints(),
+		];
 	}
 }

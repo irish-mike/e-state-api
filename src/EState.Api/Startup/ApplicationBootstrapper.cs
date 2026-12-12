@@ -14,7 +14,7 @@ internal static class ApplicationBootstrapper
 		var app = builder.Build();
 
 		app.ConfigureMiddleware();
-		app.ConfigureEndpoints();
+		app.RegisterEndpoints();
 
 		return app;
 	}

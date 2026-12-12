@@ -1,13 +1,15 @@
+using EState.Api.Shared.Endpoints;
 using EState.Infrastructure.Persistence;
 
 namespace EState.Api.Modules.Health;
 
-internal static class HealthEndpoints
+public sealed class HealthEndpoints : ApiEndpoint
 {
-	public static void MapHealthEndpoints(this IEndpointRouteBuilder app)
+	protected override string GroupName => "health";
+	protected override void MapRoutes(RouteGroupBuilder group)
 	{
-		app.MapGet("/api/health", GetApiHealth);
-		app.MapGet("/api/health/db", GetDatabaseHealthAsync);
+		group.MapGet("", GetApiHealth);
+		group.MapGet("/db", GetDatabaseHealthAsync);
 	}
 
 	private static IResult GetApiHealth()

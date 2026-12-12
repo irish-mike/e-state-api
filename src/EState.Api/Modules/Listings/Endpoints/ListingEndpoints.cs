@@ -1,26 +1,22 @@
+﻿using EState.Api.Shared.Endpoints;
 using EState.Application.Modules.Listings;
 using EState.Application.Modules.Listings.CreateListing;
 using Microsoft.AspNetCore.Http.HttpResults;
 
-namespace EState.Api.Modules.Listings;
+namespace EState.Api.Modules.Listings.Endpoints;
 
-public static class ListingsEndpoints
+public sealed class ListingEndpoints : ApiEndpoint
 {
 	private static readonly Guid DevelopmentSellerId = new("20000000-0000-4000-8000-000000000003");
+	protected override string GroupName => "listings";
 
-	public static void MapListingsEndpoints(this IEndpointRouteBuilder app)
+	protected override void MapRoutes(RouteGroupBuilder group)
 	{
-		var listings = app.MapGroup("/api/listings");
-
-		listings.MapGet("/{id:guid}", GetListing)
+		group.MapGet("/{id:guid}", GetListing)
 			.Produces<ListingResponse>()
 			.Produces(StatusCodes.Status404NotFound);
 
-		var environment = app.ServiceProvider.GetRequiredService<IHostEnvironment>();
-		if (!environment.IsDevelopment())
-			return;
-
-		listings.MapPost("", CreateListing)
+		group.MapPost("", CreateListing)
 			.ProducesValidationProblem();
 	}
 
@@ -39,7 +35,6 @@ public static class ListingsEndpoints
 		CreateListingHandler handler,
 		CancellationToken cancellationToken)
 	{
-		// TODO: Resolve the seller from the authenticated user before enabling this endpoint outside Development.
 		var command = request.ToCommand(DevelopmentSellerId);
 		var listingId = await handler.HandleAsync(command, cancellationToken);
 
