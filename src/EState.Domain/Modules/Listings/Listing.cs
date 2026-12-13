@@ -4,7 +4,7 @@ using EState.Domain.Modules.Users;
 
 namespace EState.Domain.Modules.Listings;
 
-public sealed class Listing : TimestampedEntity
+public sealed class Listing : Entity
 {
 	public Guid Id { get; set; }
 	public Guid PropertyId { get; set; }
