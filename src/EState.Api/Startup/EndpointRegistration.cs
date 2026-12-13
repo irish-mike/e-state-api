@@ -1,5 +1,5 @@
 using EState.Api.Modules.Health;
-using EState.Api.Modules.Listings.Endpoints;
+using EState.Api.Modules.Listings;
 using EState.Api.Modules.Users.Endpoints;
 using EState.Api.Shared.Endpoints;
 

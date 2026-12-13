@@ -1,11 +1,12 @@
 using System.Text.Json;
 using EState.Domain.Modules.Properties;
+using EState.Infrastructure.Persistence.Configurations;
 using EState.Infrastructure.Persistence.Utils;
 using EState.Infrastructure.Shared.Utils;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace EState.Infrastructure.Persistence.Configurations;
+namespace EState.Infrastructure.Persistence.Properties;
 
 public sealed class PropertyConfiguration : IEntityTypeConfiguration<Property>
 {

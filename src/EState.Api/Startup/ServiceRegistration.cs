@@ -20,7 +20,7 @@ internal static class ServiceRegistration
 				new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower, allowIntegerValues: false));
 		});
 
-		builder.Services.AddScoped<ListingsService>();
+		builder.Services.AddScoped<ListingHandler>();
 		builder.Services.AddScoped<CreateListingHandler>();
 	}
 }
