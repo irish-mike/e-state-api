@@ -22,7 +22,7 @@
       "name": "Get listing by ID",
       "request": {
         "method": "GET",
-        "url": "{{baseUrl}}/api/listings/{{listingId}}"
+        "url": "{{baseUrl}}/api/listing/{{listingId}}"
       }
     },
     {
@@ -44,7 +44,7 @@
             }
           }
         },
-        "url": "{{baseUrl}}/api/listings"
+        "url": "{{baseUrl}}/api/listing"
       }
     },
     {
