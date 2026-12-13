@@ -177,20 +177,16 @@ A vertical slice represents one complete user action or query. Colocate applicat
 
 Keep application operations organized by use case. At the API boundary, group related routes by individual resource or collection responsibility.
 
-One possible layout uses a handler for a write and an application read operation for a simple query. Include the types that carry a meaningful responsibility in each slice.
+For listings, the handler coordinates reads and writes through separate persistence contracts.
 
 ```text
 EState.Application/
   Modules/
     Listings/
-      CreateListing/
-        CreateListingCommand.cs
-        CreateListingHandler.cs
-        CreateListingResult.cs
-
-      GetListing/
-        GetListingResult.cs
-        IListingReader.cs
+      CreateListingInput.cs
+      ListingHandler.cs
+      IListingReader.cs
+      IListingWriter.cs
 ```
 
 The API module can contain both endpoint groups when it has individual and collection operations:
@@ -205,10 +201,10 @@ EState.Api/
       Endpoints/
         ListingEndpoints.cs
         ListingsEndpoints.cs
-      CreateListingRequest.cs
+      ListingResponse.cs
 ```
 
-Keep transport models in Api and add separate response models or mappers when the HTTP contract differs from the application result.
+Put shared input models in Application and bind them directly in Api when both layers need the same fields, validation, and semantics. Use a separate API request model when the HTTP contract needs a different shape or validation. Keep HTTP response models and their mappings in Api.
 
 Shared objects do not belong to an individual slice:
 
@@ -321,13 +317,15 @@ public abstract class ApiEndpointGroup
 
 Keep the HTTP boundary thin. Endpoint groups register routes and declare HTTP metadata. Route methods receive bound and validated requests, delegate to application operations, and translate results into HTTP responses. Authentication and coarse-grained access requirements belong at this boundary; resource-specific authorization belongs in the application operation or read contract.
 
+Use `IResult` and the `Results` factory for HTTP responses. Declare OpenAPI response metadata explicitly in `MapRoutes`.
+
 Use a handler when it provides a meaningful boundary for business logic, validation, or coordination. For a simple read, call an application read contract directly. A handler can coordinate an entire use case and call domain objects and repositories without an intermediate service.
 
 ```text
-Write: HTTP → ListingEndpoints.CreateListing → CreateListingHandler
-       → domain behavior / repositories → unit of work
+Write: HTTP → ListingEndpoints.CreateListing → ListingHandler.CreateListing
+       → IListingWriter → unit of work
 
-Read:  HTTP → ListingEndpoints.GetListing → IListingReader
+Read:  HTTP → ListingEndpoints.GetListing → ListingHandler.GetListing → IListingReader
        → database projection
 ```
 
@@ -470,12 +468,9 @@ public interface ICurrentUser
     Guid UserId { get; }
 }
 
-public interface IListingRepository
+public interface IListingWriter
 {
-    Task Add(
-        Listing listing,
-        CancellationToken cancellationToken
-    );
+    void Insert(Listing listing);
 }
 
 public interface IUnitOfWork
@@ -488,76 +483,17 @@ public interface IUnitOfWork
 
 The seller ID comes from the authenticated backend user rather than a `seller_id` supplied by the frontend.
 
-### Command and result
-
-```csharp
-public sealed record CreateListingCommand(
-    string Title,
-    string Address,
-    int? AskingPriceEur
-);
-
-public sealed record CreateListingResult(Guid ListingId);
-```
-
-The command expresses the application operation independently of HTTP. Simple field-level validation belongs on the API request model. Use application validation for rules specific to a use case that do not naturally belong to a domain object. Add a dedicated validator only when that validation has a meaningful responsibility.
+The handler accepts a shared `CreateListingInput` and the server-supplied seller ID as a separate argument. The input describes the fields the client can supply and their validation rules. Use application validation for rules specific to a use case that do not naturally belong to a domain object.
 
 The domain repeats essential invariant checks so invalid entities cannot be created through another entry point. Database constraints protect persistence and cross-request consistency.
 
-### Command handler
+### Create listing handler
 
-```csharp
-public sealed class CreateListingHandler(
-    ICurrentUser currentUser,
-    IListingRepository listingRepository,
-    IUnitOfWork unitOfWork,
-    TimeProvider timeProvider)
-{
-    public async Task<CreateListingResult> Handle(
-        CreateListingCommand command,
-        CancellationToken cancellationToken)
-    {
-        var listing = Listing.Create(
-            sellerId: currentUser.UserId,
-            title: command.Title,
-            address: command.Address,
-            askingPriceEur: command.AskingPriceEur,
-            createdAtUtc: timeProvider.GetUtcNow()
-        );
+`ListingHandler.CreateListing` builds the domain `Address`, `Property`, and `Listing` from the input. It stages the listing through `IListingWriter` and saves once through `IUnitOfWork`.
 
-        await listingRepository.Add(
-            listing,
-            cancellationToken
-        );
+### Shared input
 
-        await unitOfWork.SaveChangesAsync(
-            cancellationToken
-        );
-
-        return new CreateListingResult(listing.Id);
-    }
-}
-```
-
-### API request model
-
-```csharp
-using System.ComponentModel.DataAnnotations;
-
-public sealed class CreateListingRequest
-{
-    [Required, StringLength(200)]
-    public required string Title { get; init; }
-
-    [Required, StringLength(500)]
-    public required string Address { get; init; }
-
-    [Range(0, int.MaxValue)]
-    public int? AskingPriceEur { get; init; }
-}
-```
-
-Ensure request validation is enabled in the API's configured validation pipeline. The example uses request-model annotations rather than a separate validator for the same field rules. `Listing.Create` still protects its invariants.
+The POST endpoint binds [CreateListingInput](../src/EState.Application/Modules/Listings/CreateListingInput.cs) directly, including its property and address inputs. The API validation pipeline applies the input's data annotations before invoking the endpoint.
 
 The `CreateListing` HTTP method is part of `ListingEndpoints`, shown with the read operation in section 11.
 
@@ -567,12 +503,10 @@ Runtime flow:
 POST /api/listing
 → request binding and validation
 → ListingEndpoints.CreateListing()
-→ CreateListingCommand
-→ CreateListingHandler.Handle()
-→ Listing.Create()
-→ ListingRepository.Add()
+→ ListingHandler.CreateListing()
+→ ListingWriter.Insert()
 → UnitOfWork.SaveChangesAsync()
-→ 201 Created
+→ 201 Created with ListingResponse
 ```
 
 ## 11. Get listing example
@@ -653,29 +587,25 @@ public sealed class ListingEndpoints : ApiEndpointGroup
 
         group.MapPost("", CreateListing)
             .RequireAuthorization()
-            .Produces<CreateListingResult>(StatusCodes.Status201Created)
+            .Produces<ListingResponse>(StatusCodes.Status201Created)
             .ProducesValidationProblem();
     }
 
     private static async Task<IResult> CreateListing(
-        CreateListingRequest request,
-        CreateListingHandler handler,
+        CreateListingInput request,
+        ListingHandler handler,
+        ICurrentUser currentUser,
         CancellationToken cancellationToken)
     {
-        var command = new CreateListingCommand(
-            request.Title,
-            request.Address,
-            request.AskingPriceEur
-        );
-
-        var result = await handler.Handle(
-            command,
+        var listing = await handler.CreateListing(
+            currentUser.UserId,
+            request,
             cancellationToken
         );
 
         return Results.Created(
-            $"/api/listing/{result.ListingId}",
-            result
+            $"/api/listing/{listing.Id}",
+            listing.ToResponse()
         );
     }
 
@@ -801,7 +731,7 @@ Avoid generic repositories such as `IRepository<TEntity>`. Prefer business-speci
 
 ```text
 IOfferRepository
-IListingRepository
+IListingWriter
 ISaleRepository
 ```
 
@@ -834,9 +764,9 @@ A single EF Core commit makes its tracked database changes atomic; it does not b
 Application and infrastructure instance classes declare their dependencies through constructors. Minimal API methods may receive registered dependencies as method parameters:
 
 ```csharp
-public sealed class CreateListingHandler(
-    ICurrentUser currentUser,
-    IListingRepository listingRepository,
+public sealed class ListingHandler(
+    IListingReader reader,
+    IListingWriter writer,
     IUnitOfWork unitOfWork)
 {
 }
@@ -858,10 +788,7 @@ public static class DependencyInjection
             );
         });
 
-        services.AddScoped<
-            IListingRepository,
-            ListingRepository
-        >();
+        services.AddScoped<IListingWriter, ListingWriter>();
 
         services.AddScoped<IListingReader, ListingReader>();
 
@@ -1040,7 +967,7 @@ Use:
 
 Declare required client inputs with non-nullable `required` properties and ensure the request validation or serializer configuration rejects explicit nulls where null is not permitted. JSON property presence and nullability are separate checks (see [System.Text.Json nullable annotations](https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/nullable-annotations)). Keep server-assigned fields out of request models.
 
-Use data annotations on request models for field-level rules. Ensure Minimal API validation is registered and active for the project's target framework (for example, `AddValidation()` on .NET 10 when using its [built-in validation](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/validation?view=aspnetcore-10.0)). Use application validation for use-case-specific rules and domain methods for invariants. Do not create a dedicated validator merely to duplicate request-model validation. Preserve the API's `400 Bad Request` validation contract, including errors keyed by C# property paths such as `Property.Address.Line1`.
+Use data annotations on the shared input or dedicated API request model for field-level rules. Ensure Minimal API validation is registered and active for the project's target framework (for example, `AddValidation()` on .NET 10 when using its [built-in validation](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/validation?view=aspnetcore-10.0)). Use application validation for use-case-specific rules and domain methods for invariants. Do not create a dedicated validator merely to duplicate request-model validation. Preserve the API's `400 Bad Request` validation contract, including errors keyed by C# property paths such as `Property.Address.Line1`.
 
 Listing requests and responses use lowercase snake case for enum values such as `semi_detached` and `b2`. OpenAPI lists the accepted enum values. Asking price in euros and floor area in square metres are optional, non-negative 32-bit integers. Both fields accept null.
 

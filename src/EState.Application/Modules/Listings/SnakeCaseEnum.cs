@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace EState.Api.Shared.Serialization;
+namespace EState.Application.Modules.Listings;
 
 internal static class SnakeCaseEnum<TEnum> where TEnum : struct, Enum
 {

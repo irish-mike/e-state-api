@@ -1,7 +1,5 @@
 ﻿using EState.Api.Shared.Endpoints;
 using EState.Application.Modules.Listings;
-using EState.Application.Modules.Listings.CreateListing;
-using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace EState.Api.Modules.Listings;
 
@@ -17,6 +15,7 @@ public sealed class ListingEndpoints : ApiEndpointGroup
 			.Produces(StatusCodes.Status404NotFound);
 
 		group.MapPost("", CreateListing)
+			.Produces<ListingResponse>(StatusCodes.Status201Created)
 			.ProducesValidationProblem();
 	}
 
@@ -30,14 +29,16 @@ public sealed class ListingEndpoints : ApiEndpointGroup
 		return Results.Ok(listing.ToResponse());
 	}
 
-	private static async Task<Created<CreateListingResponse>> CreateListing(
-		CreateListingRequest request,
-		CreateListingHandler handler,
+	private static async Task<IResult> CreateListing(
+		CreateListingInput request,
+		ListingHandler handler,
 		CancellationToken cancellationToken)
 	{
-		var command = request.ToCommand(DevelopmentSellerId);
-		var listingId = await handler.HandleAsync(command, cancellationToken);
+		var listing = await handler.CreateListing(
+			DevelopmentSellerId,
+			request,
+			cancellationToken);
 
-		return TypedResults.Created($"/api/listing/{listingId}", new CreateListingResponse(listingId));
+		return Results.Created($"/api/listing/{listing.Id}", listing.ToResponse());
 	}
 }
