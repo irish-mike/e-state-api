@@ -1,6 +1,6 @@
 using System.Text.Json;
 using EState.Domain.Modules.Listings;
-using EState.Infrastructure.Persistence.Configurations;
+using EState.Infrastructure.Persistence.Shared;
 using EState.Infrastructure.Persistence.Utils;
 using EState.Infrastructure.Shared.Utils;
 using Microsoft.EntityFrameworkCore;
@@ -8,10 +8,13 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace EState.Infrastructure.Persistence.Listings;
 
-public sealed class ListingConfiguration : IEntityTypeConfiguration<Listing>
+public sealed class ListingConfiguration : EntityConfiguration<Listing>
 {
-	public void Configure(EntityTypeBuilder<Listing> builder)
+	protected override string PrimaryKey => "pk_listings";
+
+	public override void Configure(EntityTypeBuilder<Listing> builder)
 	{
+		base.Configure(builder);
 		ConfigureTable(builder);
 
 		ConfigureColumns(builder);
@@ -31,16 +34,10 @@ public sealed class ListingConfiguration : IEntityTypeConfiguration<Listing>
 
 			table.HasCheckConstraint("ck_listings_asking_price_non_negative", "asking_price >= 0");
 		});
-
-		builder.HasKey(listing => listing.Id)
-			.HasName("pk_listings");
 	}
 
 	private static void ConfigureColumns(EntityTypeBuilder<Listing> builder)
 	{
-		builder.Property(listing => listing.Id)
-			.HasColumnName("id");
-
 		builder.Property(listing => listing.PropertyId)
 			.HasColumnName("property_id");
 
@@ -58,8 +55,6 @@ public sealed class ListingConfiguration : IEntityTypeConfiguration<Listing>
 			.HasMaxLength(20)
 			.HasDefaultValue(ListingStatus.Draft)
 			.IsRequired();
-
-		builder.ConfigureTimestamps();
 	}
 
 	private static void ConfigureIndexes(EntityTypeBuilder<Listing> builder)

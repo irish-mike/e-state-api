@@ -1,36 +1,25 @@
 using EState.Domain.Modules.Users;
-using EState.Infrastructure.Persistence.Configurations;
+using EState.Infrastructure.Persistence.Shared;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace EState.Infrastructure.Persistence.Users;
 
-public sealed class UserConfiguration : IEntityTypeConfiguration<User>
+public sealed class UserConfiguration : EntityConfiguration<User>
 {
-	public void Configure(EntityTypeBuilder<User> builder)
+	protected override string PrimaryKey => "pk_users";
+
+	public override void Configure(EntityTypeBuilder<User> builder)
 	{
-		ConfigureTable(builder);
-
-		ConfigureColumns(builder);
-
-		ConfigureIndexes(builder);
-
-		ConfigureRelationships(builder);
-	}
-
-	private static void ConfigureTable(EntityTypeBuilder<User> builder)
-	{
+		base.Configure(builder);
 		builder.ToTable("users");
-
-		builder.HasKey(user => user.Id)
-			.HasName("pk_users");
+		ConfigureColumns(builder);
+		ConfigureIndexes(builder);
+		ConfigureRelationships(builder);
 	}
 
 	private static void ConfigureColumns(EntityTypeBuilder<User> builder)
 	{
-		builder.Property(user => user.Id)
-			.HasColumnName("id");
-
 		builder.Property(user => user.FirstName)
 			.HasColumnName("first_name")
 			.HasMaxLength(100)
@@ -63,8 +52,6 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
 		builder.Property(user => user.IsVerified)
 			.HasColumnName("is_verified")
 			.HasDefaultValue(false);
-
-		builder.ConfigureTimestamps();
 	}
 
 	private static void ConfigureIndexes(EntityTypeBuilder<User> builder)

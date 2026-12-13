@@ -1,6 +1,6 @@
 using System.Text.Json;
 using EState.Domain.Modules.Properties;
-using EState.Infrastructure.Persistence.Configurations;
+using EState.Infrastructure.Persistence.Shared;
 using EState.Infrastructure.Persistence.Utils;
 using EState.Infrastructure.Shared.Utils;
 using Microsoft.EntityFrameworkCore;
@@ -8,16 +8,16 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace EState.Infrastructure.Persistence.Properties;
 
-public sealed class PropertyConfiguration : IEntityTypeConfiguration<Property>
+public sealed class PropertyConfiguration : EntityConfiguration<Property>
 {
-	public void Configure(EntityTypeBuilder<Property> builder)
+	protected override string PrimaryKey => "pk_properties";
+
+	public override void Configure(EntityTypeBuilder<Property> builder)
 	{
+		base.Configure(builder);
 		ConfigureTable(builder);
-
 		ConfigureColumns(builder);
-
 		ConfigureIndexes(builder);
-
 		ConfigureRelationships(builder);
 	}
 
@@ -40,16 +40,10 @@ public sealed class PropertyConfiguration : IEntityTypeConfiguration<Property>
 
 			table.HasCheckConstraint("ck_properties_floor_area_sqm_non_negative", "floor_area_sqm >= 0");
 		});
-
-		builder.HasKey(property => property.Id)
-			.HasName("pk_properties");
 	}
 
 	private static void ConfigureColumns(EntityTypeBuilder<Property> builder)
 	{
-		builder.Property(property => property.Id)
-			.HasColumnName("id");
-
 		builder.Property(property => property.AddressId)
 			.HasColumnName("address_id");
 
@@ -81,8 +75,6 @@ public sealed class PropertyConfiguration : IEntityTypeConfiguration<Property>
 		builder.Property(property => property.Description)
 			.HasColumnName("description")
 			.HasColumnType("text");
-
-		builder.ConfigureTimestamps();
 	}
 
 	private static void ConfigureIndexes(EntityTypeBuilder<Property> builder)

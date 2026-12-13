@@ -6,7 +6,6 @@ namespace EState.Domain.Modules.Listings;
 
 public sealed class Listing : Entity
 {
-	public Guid Id { get; set; }
 	public Guid PropertyId { get; set; }
 	public Property Property { get; set; } = null!;
 	public Guid SellerId { get; set; }

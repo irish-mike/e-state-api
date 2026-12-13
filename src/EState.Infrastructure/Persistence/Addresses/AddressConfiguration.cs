@@ -1,32 +1,23 @@
 using EState.Domain.Modules.Addresses;
-using EState.Infrastructure.Persistence.Configurations;
+using EState.Infrastructure.Persistence.Shared;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace EState.Infrastructure.Persistence.Addresses;
 
-public sealed class AddressConfiguration : IEntityTypeConfiguration<Address>
+public sealed class AddressConfiguration : EntityConfiguration<Address>
 {
-	public void Configure(EntityTypeBuilder<Address> builder)
-	{
-		ConfigureTable(builder);
+	protected override string PrimaryKey => "pk_addresses";
 
-		ConfigureColumns(builder);
-	}
-
-	private static void ConfigureTable(EntityTypeBuilder<Address> builder)
+	public override void Configure(EntityTypeBuilder<Address> builder)
 	{
+		base.Configure(builder);
 		builder.ToTable("addresses");
-
-		builder.HasKey(address => address.Id)
-			.HasName("pk_addresses");
+		ConfigureColumns(builder);
 	}
 
 	private static void ConfigureColumns(EntityTypeBuilder<Address> builder)
 	{
-		builder.Property(address => address.Id)
-			.HasColumnName("id");
-
 		builder.Property(address => address.Line1)
 			.HasColumnName("line_1")
 			.HasMaxLength(255)
@@ -56,7 +47,5 @@ public sealed class AddressConfiguration : IEntityTypeConfiguration<Address>
 			.HasColumnType("character(2)")
 			.HasDefaultValue("IE")
 			.IsRequired();
-
-		builder.ConfigureTimestamps();
 	}
 }
