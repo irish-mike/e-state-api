@@ -9,7 +9,7 @@ Follow platform and security restrictions first, then explicit user instructions
 ## Before starting
 
 - Inspect the relevant code, tests, and configuration before making changes.
-- Consult the relevant sections of [backend architecture](docs/backend-architecture.md) for project structure, module boundaries, and design decisions.
+- Consult the relevant sections of [architecture](docs/architecture.md) for project structure, module boundaries, and design decisions.
 - Consult [code standards](docs/code-standards.md) and [engineering principles](docs/engineering-principles.md) for relevant conventions.
 - Follow existing logging patterns when modifying logs.
 - Use project files, the tool manifest, and Makefile to determine versions and commands.

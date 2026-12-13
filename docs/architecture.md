@@ -1,6 +1,5 @@
 # e-state Backend Architecture
 
-**Status:** Planned  
 **Backend repository:** `e-state-api`  
 **Frontend repository:** `e-state-web`
 
@@ -8,7 +7,15 @@
 
 e-state is an Irish property sales platform that combines property listings with a lightweight transaction workspace. The backend will support real buyers, sellers, and professionals, so important workflows, permissions, audit history, and document access must be enforced by the backend.
 
-This document describes the intended architecture and boundaries. Follow established boundaries when adding functionality. Introduce components and infrastructure, implement planned features, or restructure existing code only when the current task requires it. Use examples to understand the patterns they illustrate.
+This document describes the intended architecture and boundaries. Follow established boundaries when adding functionality. Introduce components and infrastructure, implement planned features, or restructure existing code only when the current task requires it.
+
+### Applying this guide
+
+- Treat dependency boundaries, authorization, business invariants, and consistency requirements as architectural constraints.
+- Treat naming conventions, folder layouts, and code examples as guidance. Examples illustrate responsibilities and are not mandatory class structures or complete implementations.
+- Follow existing implementation patterns where they respect these boundaries. Prefer the simplest implementation that satisfies the current use case.
+- Do not add a handler, service, repository, validator, mapper, or interface merely because an example contains one.
+- If existing code conflicts with a required boundary, identify the discrepancy and address it within the scope of the task. Avoid unrelated refactoring.
 
 ## 2. Architecture summary
 
@@ -23,13 +30,13 @@ In practical terms:
 | Deployment | One ASP.NET Core modular monolith |
 | Database | One PostgreSQL database |
 | Code boundaries | `Api`, `Application`, `Domain`, and `Infrastructure` projects |
-| Organization | Business modules and vertical use-case slices |
+| Organization | Business modules; grouped Minimal API routes; application vertical slices |
 | Writes | Explicit application operations, domain behavior, repositories, and one transaction |
 | Reads | Direct EF Core, Dapper, or SQL projections into response models |
-| Request handling | Explicit calls from endpoints to application operations |
+| Request handling | ASP.NET Core Minimal APIs grouped by resource or business module; explicit calls to application operations |
 | Background work | PostgreSQL outbox processed by `BackgroundService` |
 | Files | Private S3-compatible object storage |
-| API | REST with OpenAPI; no URL version prefix initially |
+| API | REST using Minimal APIs and OpenAPI; no URL version prefix initially |
 
 The architecture deliberately avoids:
 
@@ -89,6 +96,9 @@ e-state-api/
     EState.Api/
       Program.cs
       Auth/
+      Shared/
+        Endpoints/
+          ApiEndpointGroup.cs
       Modules/
 
     EState.Application/
@@ -132,12 +142,12 @@ flowchart BT
 
 The dependency rules are:
 
-- `Domain` references no other e-state project.
+- `Domain` references no other e-state project and does not depend on HTTP, persistence, object storage, or external provider packages.
 - `Application` references `Domain`.
 - `Infrastructure` references `Application` and `Domain` to implement their abstractions.
 - `Api` references `Application` and `Infrastructure` and acts as the composition root.
 
-These project references let the compiler prevent Domain from using ASP.NET, PostgreSQL, EF Core, S3, or email-provider types.
+Project references enforce dependency direction between e-state projects. Keep infrastructure packages out of Domain and Application as well; project references alone cannot prevent an inappropriate direct package dependency. Api references Infrastructure for composition, but HTTP operations should depend on application contracts rather than access the database directly.
 
 ## 5. Business modules
 
@@ -163,7 +173,9 @@ For example, `AcceptOffer` may use domain objects and repositories owned by Offe
 
 ## 6. Vertical slices
 
-A vertical slice represents one complete user action or query. Everything unique to that use case is colocated.
+A vertical slice represents one complete user action or query. Colocate application logic, inputs, results, and any use-case-specific validation. Shared domain and infrastructure components remain in their owning projects.
+
+Keep application operations organized by use case. At the API boundary, group related routes by individual resource or collection responsibility.
 
 One possible layout uses a handler for a write and an application read operation for a simple query. Include the types that carry a meaningful responsibility in each slice.
 
@@ -175,12 +187,28 @@ EState.Application/
         CreateListingCommand.cs
         CreateListingHandler.cs
         CreateListingResult.cs
-        CreateListingValidator.cs
 
       GetListing/
         GetListingResult.cs
         IListingReader.cs
 ```
+
+The API module can contain both endpoint groups when it has individual and collection operations:
+
+```text
+EState.Api/
+  Shared/
+    Endpoints/
+      ApiEndpointGroup.cs
+  Modules/
+    Listings/
+      Endpoints/
+        ListingEndpoints.cs
+        ListingsEndpoints.cs
+      CreateListingRequest.cs
+```
+
+Keep transport models in Api and add separate response models or mappers when the HTTP contract differs from the application result.
 
 Shared objects do not belong to an individual slice:
 
@@ -259,29 +287,50 @@ Writes normally load domain entities and call business methods. Reads can projec
 
 ## 9. Explicit request handling
 
-Endpoints should call application operations explicitly. Use a handler when it provides a meaningful boundary for business logic, validation, or coordination. For a simple read, the endpoint may call an application read service directly.
+Use ASP.NET Core Minimal APIs for all HTTP endpoints. Group related routes under a common prefix.
 
-One option for a write operation is an explicit call to a handler that owns the use case.
+An endpoint is an individual HTTP operation (for example, `POST /api/listing`). An `Endpoints` class is an ordinary C# class that groups related operations and serves the same architectural role as a traditional controller.
+
+### Endpoint groups
+
+Use a singular resource name for a class that groups individual operations, such as `ListingEndpoints`. Use a plural resource name for a class that groups collection operations, such as `ListingsEndpoints`. Introduce each class when its routes are needed. See [resource paths](#resource-paths) for the corresponding URL convention.
+
+Use the shared endpoint-group base class to map a resource or module's routes. `ApiEndpointGroup` is the preferred name for this abstraction; the existing `ApiEndpoint` name represents the same role. The existing `GroupName` property has the same purpose as the proposed `RoutePrefix`. Do not rename either solely as part of unrelated work.
 
 ```csharp
-var command = new CreateListingCommand(
-    request.Title,
-    request.Address,
-    request.AskingPriceEur
-);
+namespace EState.Api.Shared.Endpoints;
 
-var result = await handler.Handle(
-    command,
-    cancellationToken
-);
+public abstract class ApiEndpointGroup
+{
+    protected abstract string RoutePrefix { get; }
 
-return Results.Created(
-    $"/api/listings/{result.ListingId}",
-    result
-);
+    public void MapEndpoints(IEndpointRouteBuilder builder)
+    {
+        var group = builder.MapGroup($"/api/{RoutePrefix}");
+        MapRoutes(group);
+    }
+
+    protected abstract void MapRoutes(RouteGroupBuilder group);
+}
 ```
 
-Avoid generic dispatchers and forwarding layers that provide no meaningful responsibility or boundary.
+`RoutePrefix` is relative to `/api`. Use `listing` in `ListingEndpoints` and `listings` in `ListingsEndpoints`. Register groups during application startup using the project's established registration mechanism. Sections 10 and 11 show the create and get operations together in `ListingEndpoints`.
+
+### Responsibilities
+
+Keep the HTTP boundary thin. Endpoint groups register routes and declare HTTP metadata. Route methods receive bound and validated requests, delegate to application operations, and translate results into HTTP responses. Authentication and coarse-grained access requirements belong at this boundary; resource-specific authorization belongs in the application operation or read contract.
+
+Use a handler when it provides a meaningful boundary for business logic, validation, or coordination. For a simple read, call an application read contract directly. A handler can coordinate an entire use case and call domain objects and repositories without an intermediate service.
+
+```text
+Write: HTTP → ListingEndpoints.CreateListing → CreateListingHandler
+       → domain behavior / repositories → unit of work
+
+Read:  HTTP → ListingEndpoints.GetListing → IListingReader
+       → database projection
+```
+
+Avoid generic dispatchers, per-operation endpoint classes created only for symmetry, and forwarding layers that provide no meaningful responsibility or boundary.
 
 ## 10. Create listing example
 
@@ -438,7 +487,7 @@ public interface IUnitOfWork
 
 The seller ID comes from the authenticated backend user rather than a `seller_id` supplied by the frontend.
 
-### Command, result, and validation
+### Command and result
 
 ```csharp
 public sealed record CreateListingCommand(
@@ -450,37 +499,9 @@ public sealed record CreateListingCommand(
 public sealed record CreateListingResult(Guid ListingId);
 ```
 
-```csharp
-public sealed class CreateListingValidator
-{
-    public Dictionary<string, string[]> Validate(
-        CreateListingCommand command)
-    {
-        var errors = new Dictionary<string, string[]>();
+The command expresses the application operation independently of HTTP. Simple field-level validation belongs on the API request model. Use application validation for rules specific to a use case that do not naturally belong to a domain object. Add a dedicated validator only when that validation has a meaningful responsibility.
 
-        if (string.IsNullOrWhiteSpace(command.Title))
-        {
-            errors["title"] = ["A title is required."];
-        }
-
-        if (string.IsNullOrWhiteSpace(command.Address))
-        {
-            errors["address"] = ["An address is required."];
-        }
-
-        if (command.AskingPriceEur < 0)
-        {
-            errors["asking_price_eur"] = [
-                "The asking price cannot be negative."
-            ];
-        }
-
-        return errors;
-    }
-}
-```
-
-Request validation provides friendly errors. The domain repeats essential invariant checks so invalid entities cannot be created through another entry point.
+The domain repeats essential invariant checks so invalid entities cannot be created through another entry point. Database constraints protect persistence and cross-request consistency.
 
 ### Command handler
 
@@ -517,57 +538,36 @@ public sealed class CreateListingHandler(
 }
 ```
 
-### Endpoint
+### API request model
 
 ```csharp
-public sealed record CreateListingRequest(
-    string Title,
-    string Address,
-    int? AskingPriceEur
-);
+using System.ComponentModel.DataAnnotations;
 
-public static class CreateListingEndpoint
+public sealed class CreateListingRequest
 {
-    public static async Task<IResult> Handle(
-        CreateListingRequest request,
-        CreateListingValidator validator,
-        CreateListingHandler handler,
-        CancellationToken cancellationToken)
-    {
-        var command = new CreateListingCommand(
-            request.Title,
-            request.Address,
-            request.AskingPriceEur
-        );
+    [Required, StringLength(200)]
+    public required string Title { get; init; }
 
-        var errors = validator.Validate(command);
+    [Required, StringLength(500)]
+    public required string Address { get; init; }
 
-        if (errors.Count > 0)
-        {
-            return Results.ValidationProblem(errors);
-        }
-
-        var result = await handler.Handle(
-            command,
-            cancellationToken
-        );
-
-        return Results.Created(
-            $"/api/listings/{result.ListingId}",
-            result
-        );
-    }
+    [Range(0, int.MaxValue)]
+    public int? AskingPriceEur { get; init; }
 }
 ```
+
+Ensure request validation is enabled in the API's configured validation pipeline. The example uses request-model annotations rather than a separate validator for the same field rules. `Listing.Create` still protects its invariants.
+
+The `CreateListing` HTTP method is part of `ListingEndpoints`, shown with the read operation in section 11.
 
 Runtime flow:
 
 ```text
-POST /api/listings
-→ CreateListingEndpoint
+POST /api/listing
+→ request binding and validation
+→ ListingEndpoints.CreateListing()
 → CreateListingCommand
-→ CreateListingValidator
-→ CreateListingHandler
+→ CreateListingHandler.Handle()
 → Listing.Create()
 → ListingRepository.Add()
 → UnitOfWork.SaveChangesAsync()
@@ -576,7 +576,7 @@ POST /api/listings
 
 ## 11. Get listing example
 
-In this example, the endpoint calls the application read contract directly. Infrastructure owns the database projection.
+In this example, the endpoint calls the application read contract directly. Infrastructure owns the database projection. To illustrate resource-level authorization, this example assumes a seller-facing lookup that returns only listings owned by the authenticated caller. This is not a product decision about public listing visibility; public and participant-facing queries must use their actual access rules.
 
 ### Result
 
@@ -607,7 +607,8 @@ public interface IListingReader
 
 ```csharp
 public sealed class ListingReader(
-    EStateDbContext database)
+    EStateDbContext database,
+    ICurrentUser currentUser)
     : IListingReader
 {
     public Task<GetListingResult?> Get(
@@ -616,7 +617,8 @@ public sealed class ListingReader(
     {
         return database.Listings
             .AsNoTracking()
-            .Where(listing => listing.Id == listingId)
+            .Where(listing => listing.Id == listingId
+                && listing.SellerId == currentUser.UserId)
             .Select(listing => new GetListingResult(
                 listing.Id,
                 listing.Title,
@@ -630,20 +632,59 @@ public sealed class ListingReader(
 }
 ```
 
-This query asks PostgreSQL for the columns required by the response. It does not construct a tracked domain entity because no state is being changed.
+This query asks PostgreSQL for the columns required by the response and applies the example's access restriction in the query. It does not construct a tracked domain entity because no state is being changed. A simple read does not need a handler merely to forward to the reader.
 
-### Get endpoint
+### Listing endpoints
+
+Group the create and get HTTP operations in the same API class:
 
 ```csharp
-public static class GetListingEndpoint
+public sealed class ListingEndpoints : ApiEndpointGroup
 {
-    public static async Task<IResult> Handle(
-        Guid listingId,
+    protected override string RoutePrefix => "listing";
+
+    protected override void MapRoutes(RouteGroupBuilder group)
+    {
+        group.MapGet("/{id:guid}", GetListing)
+            .RequireAuthorization()
+            .Produces<GetListingResult>()
+            .Produces(StatusCodes.Status404NotFound);
+
+        group.MapPost("", CreateListing)
+            .RequireAuthorization()
+            .Produces<CreateListingResult>(StatusCodes.Status201Created)
+            .ProducesValidationProblem();
+    }
+
+    private static async Task<IResult> CreateListing(
+        CreateListingRequest request,
+        CreateListingHandler handler,
+        CancellationToken cancellationToken)
+    {
+        var command = new CreateListingCommand(
+            request.Title,
+            request.Address,
+            request.AskingPriceEur
+        );
+
+        var result = await handler.Handle(
+            command,
+            cancellationToken
+        );
+
+        return Results.Created(
+            $"/api/listing/{result.ListingId}",
+            result
+        );
+    }
+
+    private static async Task<IResult> GetListing(
+        Guid id,
         IListingReader listingReader,
         CancellationToken cancellationToken)
     {
         var result = await listingReader.Get(
-            listingId,
+            id,
             cancellationToken
         );
 
@@ -654,13 +695,23 @@ public static class GetListingEndpoint
 }
 ```
 
+Both routes require authentication in this seller-facing example. Use the actual authorization policy and transport models of the feature being implemented; a public listing endpoint may allow anonymous access but must still enforce its public visibility rules. Use the application result directly as the HTTP response only when its shape matches the intended transport contract.
+
+Register the endpoint group at startup, for example:
+
+```csharp
+new ListingEndpoints().MapEndpoints(app);
+```
+
+This illustrates explicit registration for a stateless group, not a requirement to replace an established group-registration mechanism. Register the application dependencies with DI before building the app. The examples omit unrelated startup configuration.
+
 Runtime flow:
 
 ```text
-GET /api/listings/{id}
-→ GetListingEndpoint
+GET /api/listing/{id}
+→ ListingEndpoints.GetListing()
 → IListingReader (implemented by ListingReader)
-→ PostgreSQL projection
+→ authorized PostgreSQL projection
 → GetListingResult
 → 200 OK or 404 Not Found
 ```
@@ -699,7 +750,7 @@ public sealed class ListingConfiguration
 }
 ```
 
-During early development, database rows are disposable. Use `make db-reset` (`scripts/db-reset.sh`) to recreate the local schema from the current EF model; no migrations are tracked during this phase.
+During early development, database rows are disposable. Use `make db-reset` (`scripts/db-reset.sh`) to recreate the disposable local schema from the current EF model; no migrations are tracked during this phase. Never use a destructive reset against a shared environment or data that must be preserved.
 
 Once data must be preserved, introduce an initial migration against a fresh database. The schema workflow then becomes:
 
@@ -773,11 +824,13 @@ public sealed class EStateDbContext(
 
 All repositories participating in one request share the same scoped `EStateDbContext`. The application operation calls `SaveChangesAsync` once to make the transaction boundary explicit.
 
-Do not let each repository commit independently during an important multi-record workflow.
+Do not let each repository commit independently during an important multi-record workflow. Repositories stage changes; the application operation owns the commit.
+
+A single EF Core commit makes its tracked database changes atomic; it does not by itself protect decisions made from earlier reads against concurrent requests. Use appropriate database constraints, optimistic concurrency, locking, or transaction isolation for important invariants. Direct SQL or Dapper writes that must be atomic with EF changes must enlist in the same database transaction. External systems are not part of that transaction.
 
 ## 15. Dependency injection
 
-Classes declare their dependencies through constructors:
+Application and infrastructure instance classes declare their dependencies through constructors. Minimal API methods may receive registered dependencies as method parameters:
 
 ```csharp
 public sealed class CreateListingHandler(
@@ -809,6 +862,8 @@ public static class DependencyInjection
             ListingRepository
         >();
 
+        services.AddScoped<IListingReader, ListingReader>();
+
         services.AddScoped<IUnitOfWork>(services =>
             services.GetRequiredService<EStateDbContext>()
         );
@@ -824,15 +879,15 @@ Common lifetimes are:
 
 ```text
 Transient  new instance whenever requested
-Scoped     one instance per HTTP request
+Scoped     one instance per DI scope (normally one HTTP request)
 Singleton  one instance for the application lifetime
 ```
 
-EF Core contexts and repositories should normally be scoped.
+EF Core contexts and repositories should normally be scoped. Register application handlers and shared dependencies such as `TimeProvider` and the `ICurrentUser` implementation as needed. Resolve scoped dependencies inside a scope for background work; do not capture them in a singleton or a route-registration object.
 
 ### Logging
 
-Use the built-in .NET `ILogger<T>` directly with the built-in logging providers. Prefer constructor injection when an instance class or application handler logs across multiple methods. Static API endpoints can request a logger through a method parameter when needed. Keep diagnostic logging out of the Domain layer.
+Use the built-in .NET `ILogger<T>` directly with the built-in logging providers. Prefer constructor injection when an instance class or application handler logs across multiple methods. Minimal API route methods can request a logger through a method parameter when needed. Keep diagnostic logging out of the Domain layer.
 
 - Use constant message templates and pass property values as separate arguments, as in `logger.LogInformation("Listing {ListingId} created", listing.Id)`. String interpolation turns those properties into plain text before the logger receives them.
 - Use `BeginScope()` when multiple logs in one operation share context such as `ListingId`. Dispose the scope with `using` at the end of the operation. The console includes scopes through `Logging:Console:IncludeScopes` in `appsettings.json`.
@@ -880,7 +935,7 @@ public async Task<AcceptOfferResult> Handle(
 }
 ```
 
-The following happen in one transaction:
+The example omits explicit not-found handling, audit and task creation, and concurrency configuration for readability. These are not optional where the actual workflow requires them. The following happen in one transaction:
 
 - accept the offer;
 - mark the listing sale agreed;
@@ -889,7 +944,7 @@ The following happen in one transaction:
 - create tasks when they are part of the immediate workflow;
 - write outbox messages.
 
-Email and other asynchronous delivery happen later through the worker.
+Email and other asynchronous delivery happen later through the worker. Protect against competing offer acceptances with database-enforced uniqueness (for example, one sale per listing if that is the business invariant) and appropriate concurrency control. Map expected conflicts consistently at the API boundary.
 
 ## 17. Outbox and background work
 
@@ -906,7 +961,7 @@ outbox_messages
 - last_error
 ```
 
-A `BackgroundService` polls and processes these messages with idempotency, retries, and failure logging.
+A `BackgroundService` polls and processes these messages with idempotency, retries, and failure logging. Assume delivery may be attempted more than once. Where supported, use a stable idempotency key for external delivery; coordinate message claims when multiple workers can run concurrently. Create a DI scope for each processing batch or message as appropriate, and propagate cancellation.
 
 Initially, the worker may run inside `EState.Api`. A separate `EState.Worker` executable should be added only if scaling or deployment requirements justify it.
 
@@ -961,17 +1016,7 @@ One action may create records in several of these systems, but they should not b
 
 ## 20. API conventions
 
-Start without a URL version prefix:
-
-```text
-POST /api/listings
-GET  /api/listings/{listingId}
-POST /api/listings/{listingId}/offers
-POST /api/offers/{offerId}/accept
-GET  /api/sales/{saleId}/documents
-```
-
-Add formal API versioning when independently released clients cannot be upgraded with the backend.
+Start without a URL version prefix. Add formal API versioning when independently released clients cannot be upgraded with the backend.
 
 Use:
 
@@ -983,9 +1028,32 @@ Use:
 - authorization on every protected endpoint;
 - optimistic concurrency and database constraints for important workflows.
 
-Declare required client inputs with non-nullable `required` properties. JSON binding rejects omitted required properties and explicit `null` values for non-nullable properties. Keep server-assigned fields out of request models.
+### Resource paths
 
-Use data annotations on request models for field-level rules. Listing requests and responses use lowercase snake case for enum values such as `semi_detached` and `b2`. OpenAPI lists the accepted enum values. Asking price in euros and floor area in square metres are optional, non-negative 32-bit integers. Both fields accept null. Minimal API validation returns `400 Bad Request` with errors keyed by C# property paths, such as `Property.Address.Line1`.
+- Use singular resource names for individual entity operations, including creation, retrieval, modification, and lifecycle actions. E.g., `GET /api/listing/{id}`, `POST /api/listing`.
+- Use plural resource names for collection operations, including searching, filtering, aggregation, and bulk operations. E.g., `GET /api/listings`, `GET /api/listings/?county=dublin&bedrooms=3`.
+- Apply the same convention to nested resources. E.g., `/api/listing/{id}/offers` for multiple offers and `/api/listing/{id}/offer/{offerId}` for an individual offer.
+- Separate individual and collection operations into endpoint classes where appropriate, such as `ListingEndpoints` and `ListingsEndpoints`, to maintain clear responsibilities as the API grows.
+
+### Validation
+
+Declare required client inputs with non-nullable `required` properties and ensure the request validation or serializer configuration rejects explicit nulls where null is not permitted. JSON property presence and nullability are separate checks (see [System.Text.Json nullable annotations](https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/nullable-annotations)). Keep server-assigned fields out of request models.
+
+Use data annotations on request models for field-level rules. Ensure Minimal API validation is registered and active for the project's target framework (for example, `AddValidation()` on .NET 10 when using its [built-in validation](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/validation?view=aspnetcore-10.0)). Use application validation for use-case-specific rules and domain methods for invariants. Do not create a dedicated validator merely to duplicate request-model validation. Preserve the API's `400 Bad Request` validation contract, including errors keyed by C# property paths such as `Property.Address.Line1`.
+
+Listing requests and responses use lowercase snake case for enum values such as `semi_detached` and `b2`. OpenAPI lists the accepted enum values. Asking price in euros and floor area in square metres are optional, non-negative 32-bit integers. Both fields accept null.
+
+### Authorization
+
+Enforce authentication and general access policies at the HTTP boundary. Application operations or their read contracts must enforce resource-specific authorization, including ownership, participation, and document access. Apply these restrictions to direct read projections as well as writes. Domain entities enforce business invariants independently of HTTP.
+
+Derive the caller's identity from trusted authentication context rather than request input. Development-only identities must not bypass authentication or authorization outside explicitly controlled local development.
+
+### Error handling
+
+Use a consistent mapping of expected application failures to HTTP `ProblemDetails` responses at the API boundary. Distinguish invalid input, unauthorized or forbidden access, missing resources, and state or concurrency conflicts. Follow the established error-handling mechanism; do not introduce a new exception hierarchy or result abstraction solely for consistency with an example.
+
+The domain examples use ordinary exceptions to illustrate invariant checks. Do not assume every `InvalidOperationException` or `ArgumentException` represents a client error. Map explicitly recognized business failures and treat unexpected failures as internal errors. Do not expose internal exception details to clients.
 
 The frontend may generate transport types from OpenAPI, but feature API adapters should map them into frontend-facing models where appropriate.
 
@@ -1027,14 +1095,43 @@ Do not rely primarily on EF's in-memory provider for behavior that depends on Po
 When adding backend code:
 
 1. Start from the business use case rather than a generic service.
-2. Keep endpoints thin and explicit.
+2. Keep grouped Minimal API endpoints thin and explicit; enforce HTTP access policies at the API boundary.
 3. Colocate the application operation, its inputs and results, and any validation specific to the use case.
-4. Put reusable business behavior in domain entities or domain services.
+4. Put behavior intrinsic to a domain object in that object; use domain services for business behavior that does not naturally belong to one object.
 5. Use repositories for meaningful command-side aggregate persistence.
-6. Use direct projections for read-only screen and API models.
-7. Commit immediate workflow state once through the unit of work.
-8. Put asynchronous side effects in the outbox.
+6. Use authorized direct projections for read-only screen and API models.
+7. Commit immediate workflow state once through the unit of work; enforce concurrency-sensitive invariants separately.
+8. Put durable asynchronous side effects in the outbox.
 9. Keep database, storage, HTTP, and provider details out of Domain.
 10. Add abstractions only when they protect a real boundary or communicate meaningful intent.
 
 This structure is intended to provide clear business ownership and long-term maintainability without introducing microservices or unnecessary framework machinery.
+
+### Component naming guidelines
+
+Name components according to their primary responsibility, using the following conventions as guidance rather than strict architectural rules.
+
+- **`Handler`** — Handles a specific request, command, or event. May coordinate an entire use case. E.g., `AcceptOfferHandler`.
+- **`Service`** — Performs business operations that do not naturally belong to a single domain object. E.g., `PricingService`.
+- **`Manager`** — Manages resources, state, or lifecycles over time. E.g., `SessionManager`.
+- **`Repository`** — Encapsulates the persistence and retrieval of domain objects. E.g., `OfferRepository`.
+- **`Endpoints`** — Groups related Minimal API routes, delegates application operations, and returns HTTP responses. Use `ListingEndpoints` for individual listing operations and `ListingsEndpoints` for collection operations. Follow the [endpoint grouping convention](#endpoint-groups) when adding a group.
+- **`Controller`** — Serves the corresponding HTTP role in a controller-based API. E.g., `OfferController`. Do not introduce MVC controllers in e-state merely to follow this naming convention.
+- **`Reader`** — Retrieves read-only projections without loading tracked domain entities. E.g., `ListingReader`.
+- **`Provider`** — Supplies values, resources, or capabilities while abstracting their source. E.g., `AccessTokenProvider`.
+- **`Factory`** — Encapsulates object creation logic. E.g., `OfferFactory`.
+- **`Builder`** — Constructs objects incrementally. E.g., `EmailBuilder`.
+- **`Adapter`** — Bridges incompatible interfaces. E.g., `LegacyEmailAdapter`.
+- **`Gateway`** — Abstracts an external system using application-oriented operations. E.g., `PaymentGateway`.
+- **`Client`** — Communicates directly with an external API or system. E.g., `StripeClient`.
+- **`Validator`** — Checks whether data satisfies a set of rules. E.g., `CreateOfferValidator`.
+- **`Mapper`** — Transforms data between representations. E.g., `OfferMapper`.
+- **`Resolver`** — Selects an appropriate value, object, or implementation based on context. E.g., `TenantResolver`.
+- **`Coordinator`** — Orchestrates multiple operations into a workflow. E.g., `CheckoutCoordinator`.
+- **`Middleware`** — Intercepts a processing pipeline to apply shared behavior. E.g., `RequestLoggingMiddleware`.
+- **`Worker`** — Executes background jobs or ongoing processing. E.g., `ExpiredOfferWorker`.
+- **`Utility`** — Provides cohesive, reusable functionality with no natural object owner. E.g., `DateTimeUtility`.
+
+Responsibilities may overlap. Choose the name that best communicates the component's intent. An `AcceptOfferHandler` can coordinate an entire workflow without becoming a `Coordinator`.
+
+Keep behavior within domain objects when it naturally belongs there. Do not introduce components, abstractions, or architectural layers solely to satisfy these naming conventions.

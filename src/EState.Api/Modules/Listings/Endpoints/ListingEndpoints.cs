@@ -5,10 +5,10 @@ using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace EState.Api.Modules.Listings.Endpoints;
 
-public sealed class ListingEndpoints : ApiEndpoint
+public sealed class ListingEndpoints : ApiEndpointGroup
 {
 	private static readonly Guid DevelopmentSellerId = new("20000000-0000-4000-8000-000000000003");
-	protected override string GroupName => "listings";
+	protected override string RoutePrefix => "listing";
 
 	protected override void MapRoutes(RouteGroupBuilder group)
 	{
@@ -38,6 +38,6 @@ public sealed class ListingEndpoints : ApiEndpoint
 		var command = request.ToCommand(DevelopmentSellerId);
 		var listingId = await handler.HandleAsync(command, cancellationToken);
 
-		return TypedResults.Created($"/api/listings/{listingId}", new CreateListingResponse(listingId));
+		return TypedResults.Created($"/api/listing/{listingId}", new CreateListingResponse(listingId));
 	}
 }
