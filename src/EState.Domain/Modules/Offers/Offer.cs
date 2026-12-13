@@ -8,5 +8,5 @@ public sealed class Offer : Entity
 	public Guid ListingId { get; set; }
 	public Guid UserId { get; set; }
 	public int AmountEuro { get; set; }
-	public OfferStatus Status { get; set; }
+	public OfferStatus Status { get; private set; }
 }

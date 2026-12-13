@@ -1,8 +1,6 @@
-using System.Text.Json;
+using EState.Application.Common;
 using EState.Domain.Modules.Properties;
 using EState.Infrastructure.Persistence.Shared;
-using EState.Infrastructure.Persistence.Utils;
-using EState.Infrastructure.Shared.Utils;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -10,11 +8,10 @@ namespace EState.Infrastructure.Persistence.Properties;
 
 public sealed class PropertyConfiguration : EntityConfiguration<Property>
 {
-	protected override string PrimaryKey => "pk_properties";
+	protected override string PrimaryKeyName => "pk_properties";
 
-	public override void Configure(EntityTypeBuilder<Property> builder)
+	protected override void ConfigureEntity(EntityTypeBuilder<Property> builder)
 	{
-		base.Configure(builder);
 		ConfigureTable(builder);
 		ConfigureColumns(builder);
 		ConfigureIndexes(builder);
@@ -26,11 +23,10 @@ public sealed class PropertyConfiguration : EntityConfiguration<Property>
 		builder.ToTable("properties", table =>
 		{
 			table.HasCheckConstraint("ck_properties_property_type",
-				DbUtils.AllowedValues("property_type",
-					SharedUtils.SnakeCaseEnumNames<PropertyType>()));
+				CheckConstraintSql.In("property_type", EnumUtils.GetSnakeCaseNames<PropertyType>()));
 
 			table.HasCheckConstraint("ck_properties_ber_rating",
-				DbUtils.AllowedValues("ber_rating", Enum.GetNames<BerRating>()));
+				CheckConstraintSql.In("ber_rating", Enum.GetNames<BerRating>()));
 
 			table.HasCheckConstraint("ck_properties_bedrooms_non_negative", "bedrooms >= 0");
 
@@ -50,7 +46,7 @@ public sealed class PropertyConfiguration : EntityConfiguration<Property>
 		builder.Property(property => property.PropertyType)
 			.HasColumnName("property_type")
 			.HasConversion(
-				value => JsonNamingPolicy.SnakeCaseLower.ConvertName(value.ToString()),
+				value => EnumUtils.ToSnakeCase(value),
 				value => Enum.Parse<PropertyType>(value.Replace("_", string.Empty), true))
 			.HasMaxLength(30)
 			.IsRequired();

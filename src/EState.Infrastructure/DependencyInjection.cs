@@ -24,6 +24,7 @@ public static class DependencyInjection
 		services.AddScoped<IListingReader, ListingReader>();
 		services.AddScoped<IListingWriter, ListingWriter>();
 		services.AddScoped<IUnitOfWork>(services => services.GetRequiredService<EStateDbContext>());
+		services.AddScoped<IDatabaseConnectivity>(services => services.GetRequiredService<EStateDbContext>());
 
 		return services;
 	}

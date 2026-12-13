@@ -7,11 +7,10 @@ namespace EState.Infrastructure.Persistence.Users;
 
 public sealed class UserConfiguration : EntityConfiguration<User>
 {
-	protected override string PrimaryKey => "pk_users";
+	protected override string PrimaryKeyName => "pk_users";
 
-	public override void Configure(EntityTypeBuilder<User> builder)
+	protected override void ConfigureEntity(EntityTypeBuilder<User> builder)
 	{
-		base.Configure(builder);
 		builder.ToTable("users");
 		ConfigureColumns(builder);
 		ConfigureIndexes(builder);

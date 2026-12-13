@@ -1,8 +1,6 @@
-using System.Text.Json;
+using EState.Application.Common;
 using EState.Domain.Modules.Listings;
 using EState.Infrastructure.Persistence.Shared;
-using EState.Infrastructure.Persistence.Utils;
-using EState.Infrastructure.Shared.Utils;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -10,17 +8,13 @@ namespace EState.Infrastructure.Persistence.Listings;
 
 public sealed class ListingConfiguration : EntityConfiguration<Listing>
 {
-	protected override string PrimaryKey => "pk_listings";
+	protected override string PrimaryKeyName => "pk_listings";
 
-	public override void Configure(EntityTypeBuilder<Listing> builder)
+	protected override void ConfigureEntity(EntityTypeBuilder<Listing> builder)
 	{
-		base.Configure(builder);
 		ConfigureTable(builder);
-
 		ConfigureColumns(builder);
-
 		ConfigureIndexes(builder);
-
 		ConfigureRelationships(builder);
 	}
 
@@ -29,8 +23,7 @@ public sealed class ListingConfiguration : EntityConfiguration<Listing>
 		builder.ToTable("listings", table =>
 		{
 			table.HasCheckConstraint("ck_listings_status",
-				DbUtils.AllowedValues("status",
-					SharedUtils.SnakeCaseEnumNames<ListingStatus>()));
+				CheckConstraintSql.In("status", EnumUtils.GetSnakeCaseNames<ListingStatus>()));
 
 			table.HasCheckConstraint("ck_listings_asking_price_non_negative", "asking_price >= 0");
 		});
@@ -50,7 +43,7 @@ public sealed class ListingConfiguration : EntityConfiguration<Listing>
 		builder.Property(listing => listing.Status)
 			.HasColumnName("status")
 			.HasConversion(
-				value => JsonNamingPolicy.SnakeCaseLower.ConvertName(value.ToString()),
+				value => EnumUtils.ToSnakeCase(value),
 				value => Enum.Parse<ListingStatus>(value, true))
 			.HasMaxLength(20)
 			.HasDefaultValue(ListingStatus.Draft)

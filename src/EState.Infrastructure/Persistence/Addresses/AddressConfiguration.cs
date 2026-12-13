@@ -7,11 +7,10 @@ namespace EState.Infrastructure.Persistence.Addresses;
 
 public sealed class AddressConfiguration : EntityConfiguration<Address>
 {
-	protected override string PrimaryKey => "pk_addresses";
+	protected override string PrimaryKeyName => "pk_addresses";
 
-	public override void Configure(EntityTypeBuilder<Address> builder)
+	protected override void ConfigureEntity(EntityTypeBuilder<Address> builder)
 	{
-		base.Configure(builder);
 		builder.ToTable("addresses");
 		ConfigureColumns(builder);
 	}

@@ -177,7 +177,7 @@ A vertical slice represents one complete user action or query. Colocate applicat
 
 Keep application operations organized by use case. At the API boundary, group related routes by individual resource or collection responsibility.
 
-For listings, the handler coordinates reads and writes through separate persistence contracts.
+For listings, the GET endpoint calls the reader directly. The creation handler stages the listing through the writer and commits through the unit of work.
 
 ```text
 EState.Application/
@@ -325,8 +325,8 @@ Use a handler when it provides a meaningful boundary for business logic, validat
 Write: HTTP → ListingEndpoints.CreateListing → ListingHandler.CreateListing
        → IListingWriter → unit of work
 
-Read:  HTTP → ListingEndpoints.GetListing → ListingHandler.GetListing → IListingReader
-       → database projection
+Read:  HTTP → ListingEndpoints.GetListing → IListingReader.FindById
+       → listing with its property and address
 ```
 
 Avoid generic dispatchers, per-operation endpoint classes created only for symmetry, and forwarding layers that provide no meaningful responsibility or boundary.
@@ -470,7 +470,7 @@ public interface ICurrentUser
 
 public interface IListingWriter
 {
-    void Insert(Listing listing);
+    void Add(Listing listing);
 }
 
 public interface IUnitOfWork
@@ -504,7 +504,7 @@ POST /api/listing
 → request binding and validation
 → ListingEndpoints.CreateListing()
 → ListingHandler.CreateListing()
-→ ListingWriter.Insert()
+→ ListingWriter.Add()
 → UnitOfWork.SaveChangesAsync()
 → 201 Created with ListingResponse
 ```
@@ -531,7 +531,7 @@ public sealed record GetListingResult(
 ```csharp
 public interface IListingReader
 {
-    Task<GetListingResult?> Get(
+    Task<GetListingResult?> FindById(
         Guid listingId,
         CancellationToken cancellationToken
     );
@@ -541,12 +541,12 @@ public interface IListingReader
 ### Direct read projection
 
 ```csharp
-public sealed class ListingReader(
+internal sealed class ListingReader(
     EStateDbContext database,
     ICurrentUser currentUser)
     : IListingReader
 {
-    public Task<GetListingResult?> Get(
+    public Task<GetListingResult?> FindById(
         Guid listingId,
         CancellationToken cancellationToken)
     {
@@ -614,7 +614,7 @@ public sealed class ListingEndpoints : ApiEndpointGroup
         IListingReader listingReader,
         CancellationToken cancellationToken)
     {
-        var result = await listingReader.Get(
+        var result = await listingReader.FindById(
             id,
             cancellationToken
         );
@@ -649,7 +649,7 @@ GET /api/listing/{id}
 
 ## 12. EF Core mapping and migrations
 
-Domain entities should not contain EF Core attributes. Infrastructure defines their PostgreSQL mapping. [ListingConfiguration](../src/EState.Infrastructure/Persistence/Listings/ListingConfiguration.cs) shows how the shared mapping fits with table-specific columns, indexes, and relationships.
+Domain entities should not contain EF Core attributes. Infrastructure defines their PostgreSQL mapping. [EntityConfiguration](../src/EState.Infrastructure/Persistence/Shared/EntityConfiguration.cs) applies the primary key and timestamps before calling `ConfigureEntity`. Each mapping supplies `PrimaryKeyName` and overrides `ConfigureEntity` for table-specific columns, indexes, and relationships. See [ListingConfiguration](../src/EState.Infrastructure/Persistence/Listings/ListingConfiguration.cs).
 
 During early development, database rows are disposable. Use `make db-reset` (`scripts/db-reset.sh`) to recreate the disposable local schema from the current EF model; no migrations are tracked during this phase. Never use a destructive reset against a shared environment or data that must be preserved.
 
@@ -715,11 +715,14 @@ public interface IUnitOfWork
     );
 }
 
-public sealed class EStateDbContext(
+internal sealed class EStateDbContext(
     DbContextOptions<EStateDbContext> options)
-    : DbContext(options), IUnitOfWork
+    : DbContext(options), IUnitOfWork, IDatabaseConnectivity
 {
     public DbSet<Listing> Listings => Set<Listing>();
+
+    Task<bool> IDatabaseConnectivity.CanConnectAsync(CancellationToken cancellationToken) =>
+        Database.CanConnectAsync(cancellationToken);
 }
 ```
 
@@ -735,14 +738,13 @@ Application and infrastructure instance classes declare their dependencies throu
 
 ```csharp
 public sealed class ListingHandler(
-    IListingReader reader,
     IListingWriter writer,
     IUnitOfWork unitOfWork)
 {
 }
 ```
 
-Infrastructure registers implementations with ASP.NET's service container:
+Infrastructure keeps the context, reader and writer internal. Its public `AddInfrastructure` method registers implementations with ASP.NET's service container. The database health endpoint uses `IDatabaseConnectivity` to check connectivity through the same scoped context.
 
 ```csharp
 public static class DependencyInjection
@@ -763,6 +765,10 @@ public static class DependencyInjection
         services.AddScoped<IListingReader, ListingReader>();
 
         services.AddScoped<IUnitOfWork>(services =>
+            services.GetRequiredService<EStateDbContext>()
+        );
+
+        services.AddScoped<IDatabaseConnectivity>(services =>
             services.GetRequiredService<EStateDbContext>()
         );
 
