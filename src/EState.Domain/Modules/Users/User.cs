@@ -3,9 +3,8 @@ using EState.Domain.Modules.Addresses;
 
 namespace EState.Domain.Modules.Users;
 
-public sealed class User : TimestampedEntity
+public sealed class User : Entity
 {
-	public Guid Id { get; set; }
 	public required string FirstName { get; set; }
 	public required string LastName { get; set; }
 	public required string Email { get; set; }

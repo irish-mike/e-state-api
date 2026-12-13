@@ -7,7 +7,7 @@ namespace EState.Infrastructure.Persistence.Configurations;
 internal static class TimestampConfiguration
 {
 	public static void ConfigureTimestamps<TEntity>(this EntityTypeBuilder<TEntity> builder)
-		where TEntity : class, ITimestampedEntity
+		where TEntity : Entity
 	{
 		builder.Property(entity => entity.CreatedAt)
 			.HasColumnName("created_at")

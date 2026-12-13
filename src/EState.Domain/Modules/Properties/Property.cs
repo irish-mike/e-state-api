@@ -3,9 +3,8 @@ using EState.Domain.Modules.Addresses;
 
 namespace EState.Domain.Modules.Properties;
 
-public sealed class Property : TimestampedEntity
+public sealed class Property : Entity
 {
-	public Guid Id { get; set; }
 	public Guid AddressId { get; set; }
 	public Address Address { get; set; } = null!;
 	public required PropertyType PropertyType { get; set; }
