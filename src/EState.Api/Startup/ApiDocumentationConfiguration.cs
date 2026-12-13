@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Text.Json.Nodes;
-using EState.Api.Shared.Validation;
+using System.Text.Json.Serialization.Metadata;
+using EState.Application.Modules.Listings;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 
@@ -8,6 +9,17 @@ namespace EState.Api.Startup;
 
 internal static class ApiDocumentationConfiguration
 {
+	public static string? CreateSchemaReferenceId(JsonTypeInfo typeInfo)
+	{
+		return typeInfo.Type switch
+		{
+			var type when type == typeof(CreateListingInput) => "ListingRequest",
+			var type when type == typeof(CreateListingInput.PropertyInput) => "PropertyRequest",
+			var type when type == typeof(CreateListingInput.AddressInput) => "AddressRequest",
+			_ => OpenApiOptions.CreateDefaultSchemaReferenceId(typeInfo)
+		};
+	}
+
 	public static Task ApplyEnumValues(
 		OpenApiSchema schema,
 		OpenApiSchemaTransformerContext context,

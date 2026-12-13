@@ -1,10 +1,9 @@
 using System.ComponentModel.DataAnnotations;
-using EState.Api.Shared.Serialization;
 
-namespace EState.Api.Shared.Validation;
+namespace EState.Application.Modules.Listings;
 
 [AttributeUsage(AttributeTargets.Property)]
-internal abstract class EnumValueAttribute : ValidationAttribute
+public abstract class EnumValueAttribute : ValidationAttribute
 {
 	public abstract IReadOnlyCollection<string> Names { get; }
 }

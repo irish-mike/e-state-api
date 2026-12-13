@@ -1,7 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using EState.Application.Modules.Listings;
-using EState.Application.Modules.Listings.CreateListing;
 
 namespace EState.Api.Startup;
 
@@ -10,7 +9,10 @@ internal static class ServiceRegistration
 	public static void RegisterApplicationServices(this WebApplicationBuilder builder)
 	{
 		builder.Services.AddOpenApi(options =>
-			options.AddSchemaTransformer(ApiDocumentationConfiguration.ApplyEnumValues));
+		{
+			options.CreateSchemaReferenceId = ApiDocumentationConfiguration.CreateSchemaReferenceId;
+			options.AddSchemaTransformer(ApiDocumentationConfiguration.ApplyEnumValues);
+		});
 		builder.Services.AddValidation();
 
 		builder.Services.ConfigureHttpJsonOptions(options =>
@@ -21,6 +23,5 @@ internal static class ServiceRegistration
 		});
 
 		builder.Services.AddScoped<ListingHandler>();
-		builder.Services.AddScoped<CreateListingHandler>();
 	}
 }
