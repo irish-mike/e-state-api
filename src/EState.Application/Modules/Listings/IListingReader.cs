@@ -4,5 +4,6 @@ namespace EState.Application.Modules.Listings;
 
 public interface IListingReader
 {
-	Task<Listing?> SelectById(Guid id);
+	/// <summary>Returns the listing with its property and address, or null if no listing matches.</summary>
+	Task<Listing?> FindById(Guid id);
 }

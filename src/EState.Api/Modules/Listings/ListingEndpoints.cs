@@ -19,9 +19,9 @@ public sealed class ListingEndpoints : ApiEndpointGroup
 			.ProducesValidationProblem();
 	}
 
-	private static async Task<IResult> GetListing(Guid id, ListingHandler handler)
+	private static async Task<IResult> GetListing(Guid id, IListingReader reader)
 	{
-		var listing = await handler.GetListing(id);
+		var listing = await reader.FindById(id);
 
 		if (listing is null)
 			return Results.NotFound();

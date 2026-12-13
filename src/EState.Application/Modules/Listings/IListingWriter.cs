@@ -4,5 +4,5 @@ namespace EState.Application.Modules.Listings;
 
 public interface IListingWriter
 {
-	void Insert(Listing listing);
+	void Add(Listing listing);
 }

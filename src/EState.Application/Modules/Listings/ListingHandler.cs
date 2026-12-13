@@ -1,18 +1,13 @@
 ﻿using EState.Application.Abstractions.Persistence;
+using EState.Application.Common;
 using EState.Domain.Modules.Addresses;
 using EState.Domain.Modules.Listings;
 using EState.Domain.Modules.Properties;
 
 namespace EState.Application.Modules.Listings;
 
-public class ListingHandler(IListingReader reader, IListingWriter writer, IUnitOfWork unitOfWork)
+public class ListingHandler(IListingWriter writer, IUnitOfWork unitOfWork)
 {
-	public async Task<Listing?> GetListing(Guid id)
-	{
-		var listing = await reader.SelectById(id);
-		return listing;
-	}
-
 	public async Task<Listing> CreateListing(
 		Guid sellerId,
 		CreateListingInput input,
@@ -32,11 +27,11 @@ public class ListingHandler(IListingReader reader, IListingWriter writer, IUnitO
 
 		var property = new Property
 		{
-			PropertyType = SnakeCaseEnum<PropertyType>.Parse(propertyInput.PropertyType),
+			PropertyType = EnumUtils.ToEnum<PropertyType>(propertyInput.PropertyType),
 			Bedrooms = propertyInput.Bedrooms,
 			Bathrooms = propertyInput.Bathrooms,
 			YearBuilt = propertyInput.YearBuilt,
-			BerRating = SnakeCaseEnum<BerRating>.ParseNullable(propertyInput.BerRating),
+			BerRating = EnumUtils.ToNullableEnum<BerRating>(propertyInput.BerRating),
 			FloorAreaSqm = propertyInput.FloorAreaSqm,
 			Description = propertyInput.Description,
 			Address = address
@@ -49,7 +44,7 @@ public class ListingHandler(IListingReader reader, IListingWriter writer, IUnitO
 			Property = property
 		};
 
-		writer.Insert(listing);
+		writer.Add(listing);
 		await unitOfWork.SaveChangesAsync(cancellationToken);
 
 		return listing;

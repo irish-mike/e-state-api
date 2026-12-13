@@ -2,7 +2,7 @@
 
 Rules for writing readable, maintainable C# backend code.
 
-[Engineering principles](engineering-principles.md) explains the design principles. [Backend architecture](backend-architecture.md) defines project structure, module boundaries, and persistence responsibilities.
+[Engineering principles](engineering-principles.md) explains the design principles. [Backend architecture](architecture.md) defines project structure, module boundaries, and persistence responsibilities.
 
 [`.editorconfig`](../.editorconfig) and project configuration are authoritative for formatting and analyzer rules. [AGENTS.md](../AGENTS.md) defines task scope, approvals, Git workflow, and verification requirements.
 

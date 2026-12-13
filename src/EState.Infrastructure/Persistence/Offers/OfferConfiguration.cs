@@ -1,9 +1,8 @@
-﻿using EState.Domain.Modules.Listings;
+﻿using EState.Application.Common;
+using EState.Domain.Modules.Listings;
 using EState.Domain.Modules.Offers;
 using EState.Domain.Modules.Users;
 using EState.Infrastructure.Persistence.Shared;
-using EState.Infrastructure.Persistence.Utils;
-using EState.Infrastructure.Shared.Utils;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -11,12 +10,10 @@ namespace EState.Infrastructure.Persistence.Offers;
 
 public sealed class OfferConfiguration : EntityConfiguration<Offer>
 {
-	protected override string PrimaryKey => "pk_offers";
+	protected override string PrimaryKeyName => "pk_offers";
 
-	public override void Configure(EntityTypeBuilder<Offer> builder)
+	protected override void ConfigureEntity(EntityTypeBuilder<Offer> builder)
 	{
-		base.Configure(builder);
-
 		ConfigureTable(builder);
 		ConfigureColumns(builder);
 		ConfigureIndexes(builder);
@@ -29,7 +26,7 @@ public sealed class OfferConfiguration : EntityConfiguration<Offer>
 		{
 			table.HasCheckConstraint(
 				"ck_offers_status",
-				DbUtils.AllowedValues("status", SharedUtils.SnakeCaseEnumNames<OfferStatus>()));
+				CheckConstraintSql.In("status", EnumUtils.GetSnakeCaseNames<OfferStatus>()));
 
 			table.HasCheckConstraint("ck_offers_amount_euro_positive", "amount_euro > 0");
 		});
@@ -49,8 +46,8 @@ public sealed class OfferConfiguration : EntityConfiguration<Offer>
 		builder.Property(offer => offer.Status)
 			.HasColumnName("status")
 			.HasConversion(
-				value => SharedUtils.ToSnakeCase(value),
-				value => SharedUtils.ParseSnakeCase<OfferStatus>(value))
+				value => EnumUtils.ToSnakeCase(value),
+				value => EnumUtils.ToEnum<OfferStatus>(value))
 			.HasMaxLength(20)
 			.HasDefaultValue(OfferStatus.Pending)
 			.IsRequired();

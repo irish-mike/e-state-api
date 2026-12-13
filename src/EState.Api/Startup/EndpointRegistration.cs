@@ -9,13 +9,13 @@ internal static class EndpointRegistration
 {
 	public static void RegisterEndpoints(this IEndpointRouteBuilder app)
 	{
-		foreach (var module in Modules())
+		foreach (var group in CreateEndpointGroups())
 		{
-			module.MapEndpoints(app);
+			group.MapEndpoints(app);
 		}
 	}
 
-	private static ApiEndpointGroup[] Modules()
+	private static ApiEndpointGroup[] CreateEndpointGroups()
 	{
 		return [
 			new HealthEndpointsGroup(),

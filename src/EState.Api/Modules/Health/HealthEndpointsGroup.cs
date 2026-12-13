@@ -1,5 +1,5 @@
 using EState.Api.Shared.Endpoints;
-using EState.Infrastructure.Persistence;
+using EState.Application.Abstractions.Persistence;
 
 namespace EState.Api.Modules.Health;
 
@@ -21,9 +21,11 @@ public sealed class HealthEndpointsGroup : ApiEndpointGroup
 		});
 	}
 
-	private static async Task<IResult> GetDatabaseHealthAsync(EStateDbContext db, CancellationToken cancellationToken)
+	private static async Task<IResult> GetDatabaseHealthAsync(
+		IDatabaseConnectivity database,
+		CancellationToken cancellationToken)
 	{
-		var canConnect = await db.Database.CanConnectAsync(cancellationToken);
+		var canConnect = await database.CanConnectAsync(cancellationToken);
 
 		if (canConnect)
 			return Results.Ok(new { database = "ok" });

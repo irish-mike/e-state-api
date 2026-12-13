@@ -11,5 +11,5 @@ public sealed class Listing : Entity
 	public Guid SellerId { get; set; }
 	public User Seller { get; set; } = null!;
 	public int? AskingPrice { get; set; }
-	public ListingStatus Status { get; set; } = ListingStatus.Draft;
+	public ListingStatus Status { get; private set; } = ListingStatus.Draft;
 }

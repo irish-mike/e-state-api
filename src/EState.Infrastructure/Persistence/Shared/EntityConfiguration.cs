@@ -7,18 +7,21 @@ namespace EState.Infrastructure.Persistence.Shared;
 public abstract class EntityConfiguration<TEntity> : IEntityTypeConfiguration<TEntity>
 	where TEntity : Entity
 {
-	protected abstract string PrimaryKey { get; }
+	protected abstract string PrimaryKeyName { get; }
 
-	public virtual void Configure(EntityTypeBuilder<TEntity> builder)
+	public void Configure(EntityTypeBuilder<TEntity> builder)
 	{
 		ConfigurePrimaryKey(builder);
 		ConfigureTimestamps(builder);
+		ConfigureEntity(builder);
 	}
+
+	protected abstract void ConfigureEntity(EntityTypeBuilder<TEntity> builder);
 
 	private void ConfigurePrimaryKey(EntityTypeBuilder<TEntity> builder)
 	{
 		builder.HasKey(entity => entity.Id)
-			.HasName(PrimaryKey);
+			.HasName(PrimaryKeyName);
 
 		builder.Property(entity => entity.Id)
 			.HasColumnName("id");

@@ -4,7 +4,7 @@ These principles guide how we design and maintain the e-state API. Good code is 
 
 These are principles, not strict rules. Apply them with judgment and within the requested scope.
 
-Use [code standards](code-standards.md) for concrete coding conventions, [backend architecture](backend-architecture.md) for project structure and boundaries, and [AGENTS.md](../AGENTS.md) for task scope, approvals, and workflow rules.
+Use [code standards](code-standards.md) for concrete coding conventions, [backend architecture](architecture.md) for project structure and boundaries, and [AGENTS.md](../AGENTS.md) for task scope, approvals, and workflow rules.
 
 ## Keep complexity proportional (KISS and YAGNI)
 

@@ -4,9 +4,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EState.Infrastructure.Persistence.Listings;
 
-public sealed class ListingReader(EStateDbContext db) : IListingReader
+internal sealed class ListingReader(EStateDbContext db) : IListingReader
 {
-	public Task<Listing?> SelectById(Guid id)
+	public Task<Listing?> FindById(Guid id)
 	{
 		return db.Listings
 			.AsNoTracking()
