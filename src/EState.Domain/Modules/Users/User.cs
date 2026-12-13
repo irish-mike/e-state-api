@@ -3,7 +3,7 @@ using EState.Domain.Modules.Addresses;
 
 namespace EState.Domain.Modules.Users;
 
-public sealed class User : ITimestampedEntity
+public sealed class User : TimestampedEntity
 {
 	public Guid Id { get; set; }
 	public required string FirstName { get; set; }
@@ -15,7 +15,4 @@ public sealed class User : ITimestampedEntity
 	public Guid? SolicitorId { get; set; }
 	public string? ProfileImageKey { get; set; }
 	public bool IsVerified { get; set; }
-	public DateTime CreatedAt { get; set; }
-	public DateTime UpdatedAt { get; set; }
-	public DateTime? DeletedAt { get; set; }
 }

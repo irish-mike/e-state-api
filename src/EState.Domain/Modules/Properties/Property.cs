@@ -3,7 +3,7 @@ using EState.Domain.Modules.Addresses;
 
 namespace EState.Domain.Modules.Properties;
 
-public sealed class Property : ITimestampedEntity
+public sealed class Property : TimestampedEntity
 {
 	public Guid Id { get; set; }
 	public Guid AddressId { get; set; }
@@ -15,7 +15,4 @@ public sealed class Property : ITimestampedEntity
 	public BerRating? BerRating { get; set; }
 	public int? FloorAreaSqm { get; set; }
 	public string? Description { get; set; }
-	public DateTime CreatedAt { get; set; }
-	public DateTime UpdatedAt { get; set; }
-	public DateTime? DeletedAt { get; set; }
 }

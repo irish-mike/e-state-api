@@ -4,7 +4,7 @@ using EState.Domain.Modules.Users;
 
 namespace EState.Domain.Modules.Listings;
 
-public sealed class Listing : ITimestampedEntity
+public sealed class Listing : TimestampedEntity
 {
 	public Guid Id { get; set; }
 	public Guid PropertyId { get; set; }
@@ -13,7 +13,4 @@ public sealed class Listing : ITimestampedEntity
 	public User Seller { get; set; } = null!;
 	public int? AskingPrice { get; set; }
 	public ListingStatus Status { get; set; } = ListingStatus.Draft;
-	public DateTime CreatedAt { get; set; }
-	public DateTime UpdatedAt { get; set; }
-	public DateTime? DeletedAt { get; set; }
 }
