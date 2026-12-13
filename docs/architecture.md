@@ -649,37 +649,7 @@ GET /api/listing/{id}
 
 ## 12. EF Core mapping and migrations
 
-Domain entities should not contain EF Core attributes. Infrastructure defines their PostgreSQL mapping:
-
-```csharp
-public sealed class ListingConfiguration
-    : IEntityTypeConfiguration<Listing>
-{
-    public void Configure(
-        EntityTypeBuilder<Listing> builder)
-    {
-        builder.ToTable("listings");
-
-        builder.HasKey(listing => listing.Id);
-
-        builder.Property(listing => listing.Title)
-            .HasMaxLength(200)
-            .IsRequired();
-
-        builder.Property(listing => listing.Address)
-            .HasMaxLength(500)
-            .IsRequired();
-
-        builder.Property(listing => listing.Status)
-            .HasConversion<string>()
-            .HasMaxLength(30)
-            .IsRequired();
-
-        builder.HasIndex(listing => listing.SellerId);
-        builder.HasIndex(listing => listing.Status);
-    }
-}
-```
+Domain entities should not contain EF Core attributes. Infrastructure defines their PostgreSQL mapping. [ListingConfiguration](../src/EState.Infrastructure/Persistence/Listings/ListingConfiguration.cs) shows how the shared mapping fits with table-specific columns, indexes, and relationships.
 
 During early development, database rows are disposable. Use `make db-reset` (`scripts/db-reset.sh`) to recreate the disposable local schema from the current EF model; no migrations are tracked during this phase. Never use a destructive reset against a shared environment or data that must be preserved.
 
