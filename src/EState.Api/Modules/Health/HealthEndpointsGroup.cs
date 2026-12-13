@@ -3,9 +3,9 @@ using EState.Infrastructure.Persistence;
 
 namespace EState.Api.Modules.Health;
 
-public sealed class HealthEndpoints : ApiEndpoint
+public sealed class HealthEndpointsGroup : ApiEndpointGroup
 {
-	protected override string GroupName => "health";
+	protected override string RoutePrefix => "health";
 	protected override void MapRoutes(RouteGroupBuilder group)
 	{
 		group.MapGet("", GetApiHealth);

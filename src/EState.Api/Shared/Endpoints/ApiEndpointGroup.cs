@@ -1,12 +1,12 @@
 ﻿namespace EState.Api.Shared.Endpoints;
 
-public abstract class ApiEndpoint
+public abstract class ApiEndpointGroup
 {
-	protected abstract string GroupName { get; }
+	protected abstract string RoutePrefix { get; }
 
 	public void MapEndpoints(IEndpointRouteBuilder builder)
 	{
-		var group = builder.MapGroup($"/api/{GroupName}");
+		var group = builder.MapGroup($"/api/{RoutePrefix}");
 		MapRoutes(group);
 	}
 

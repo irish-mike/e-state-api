@@ -15,10 +15,10 @@ internal static class EndpointRegistration
 		}
 	}
 
-	private static ApiEndpoint[] Modules()
+	private static ApiEndpointGroup[] Modules()
 	{
 		return [
-			new HealthEndpoints(),
+			new HealthEndpointsGroup(),
 			new ListingEndpoints(),
 			new UsersEndpoints(),
 		];

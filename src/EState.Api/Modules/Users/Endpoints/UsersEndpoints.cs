@@ -2,9 +2,9 @@
 
 namespace EState.Api.Modules.Users.Endpoints;
 
-public sealed class UsersEndpoints : ApiEndpoint
+public sealed class UsersEndpoints : ApiEndpointGroup
 {
-	protected override string GroupName => "users";
+	protected override string RoutePrefix => "users";
 
 	protected override void MapRoutes(RouteGroupBuilder group)
 	{
