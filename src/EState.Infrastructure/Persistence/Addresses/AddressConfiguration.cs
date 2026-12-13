@@ -1,8 +1,9 @@
 using EState.Domain.Modules.Addresses;
+using EState.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace EState.Infrastructure.Persistence.Configurations;
+namespace EState.Infrastructure.Persistence.Addresses;
 
 public sealed class AddressConfiguration : IEntityTypeConfiguration<Address>
 {

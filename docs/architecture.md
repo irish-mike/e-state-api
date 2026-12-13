@@ -214,10 +214,11 @@ Shared objects do not belong to an individual slice:
 
 ```text
 EState.Domain/Modules/Listings/Listing.cs
-EState.Infrastructure/Persistence/Repositories/ListingRepository.cs
+EState.Infrastructure/Persistence/Listings/ListingReader.cs
+EState.Infrastructure/Persistence/Listings/ListingConfiguration.cs
 ```
 
-This makes the structure feature-first without duplicating shared domain or infrastructure code.
+Keep feature-specific EF Core configurations alongside the feature's persistence code. Put configurations shared across features, such as timestamp mappings, in `Persistence/Configurations/`.
 
 ## 7. Pragmatic domain-driven design
 

@@ -3,7 +3,7 @@ using EState.Application.Modules.Listings;
 using EState.Application.Modules.Listings.CreateListing;
 using Microsoft.AspNetCore.Http.HttpResults;
 
-namespace EState.Api.Modules.Listings.Endpoints;
+namespace EState.Api.Modules.Listings;
 
 public sealed class ListingEndpoints : ApiEndpointGroup
 {
@@ -20,9 +20,9 @@ public sealed class ListingEndpoints : ApiEndpointGroup
 			.ProducesValidationProblem();
 	}
 
-	private static async Task<IResult> GetListing(Guid id, ListingsService listingService)
+	private static async Task<IResult> GetListing(Guid id, ListingHandler handler)
 	{
-		var listing = await listingService.GetByIdAsync(id);
+		var listing = await handler.GetListing(id);
 
 		if (listing is null)
 			return Results.NotFound();

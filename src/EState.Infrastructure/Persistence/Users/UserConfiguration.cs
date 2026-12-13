@@ -1,8 +1,9 @@
 using EState.Domain.Modules.Users;
+using EState.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace EState.Infrastructure.Persistence.Configurations;
+namespace EState.Infrastructure.Persistence.Users;
 
 public sealed class UserConfiguration : IEntityTypeConfiguration<User>
 {
