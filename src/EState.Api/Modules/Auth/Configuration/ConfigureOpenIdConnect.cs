@@ -10,7 +10,7 @@ internal sealed class ConfigureOpenIdConnect(IOptions<IdentityProviderOptions> p
 {
 	public void Configure(string? name, OpenIdConnectOptions options)
 	{
-		if (name != OpenIdConnectDefaults.AuthenticationScheme)
+		if (name != AuthSchemes.Login)
 			return;
 
 		var provider = providerOptions.Value;
