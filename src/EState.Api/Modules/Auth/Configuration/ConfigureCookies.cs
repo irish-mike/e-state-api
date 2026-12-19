@@ -3,7 +3,7 @@ using Microsoft.Extensions.Options;
 
 namespace EState.Api.Modules.Auth.Configuration;
 
-internal sealed class ConfigureAuthCookieOptions(IOptions<AuthSessionOptions> sessionOptions)
+internal sealed class ConfigureCookies(IOptions<AuthSessionOptions> sessionOptions)
 	: IConfigureNamedOptions<CookieAuthenticationOptions>
 {
 	public void Configure(string? name, CookieAuthenticationOptions options)
