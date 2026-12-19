@@ -44,6 +44,12 @@ make run
 
 On subsequent starts, run `make run` again. Use `make test` to run the tests and `make help` to list the available commands.
 
+### Authentication provider
+
+`make run` uses the Development environment. Its `Authentication:Provider` setting selects the local login handler for Aoife Byrne without external credentials. This handler accepts no password. Keep the development API local. Startup rejects the development provider in every other environment.
+
+`OpenIdConnect` is the default outside development. To use Entra or another OpenID Connect provider locally, set `Authentication:Provider` to `OpenIdConnect` in .NET user secrets. Configure `Authority`, `ClientId` and `ClientSecret` under `Authentication:IdentityProvider`. Keep credentials out of tracked settings files.
+
 ### Explore the API
 
 With the API running, open [Swagger UI](http://localhost:5165/swagger) to browse the endpoints, view request and response details, and send requests with **Try it out**. The [OpenAPI JSON](http://localhost:5165/openapi/v1.json) is also available. Both are enabled in the Development environment.
