@@ -20,6 +20,7 @@ internal static class EndpointRegistration
 		return [
 			new HealthEndpointsGroup(),
 			new ListingEndpoints(),
+			new UserEndpoints(),
 			new UsersEndpoints(),
 		];
 	}
