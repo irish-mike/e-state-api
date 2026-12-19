@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using EState.Api.Shared.Endpoints;
 
 namespace EState.Api.Modules.Users.Endpoints;
@@ -12,11 +13,12 @@ public sealed class UserEndpoints : ApiEndpointGroup
 		group.MapPost("/verify", VerifyUser);
 	}
 
-	private static IResult GetCurrentUser(IHostEnvironment environment)
+	private static IResult GetCurrentUser(ClaimsPrincipal user, IHostEnvironment environment)
 	{
-		if (!environment.IsDevelopment())
+		if (!environment.IsDevelopment() || user.Identity?.IsAuthenticated != true)
 			return Results.Text("null", "application/json");
 
+		// TODO: Resolve the authenticated identity to its e-state user.
 		return DevelopmentUser(isVerified: false);
 	}
 
@@ -30,7 +32,6 @@ public sealed class UserEndpoints : ApiEndpointGroup
 
 	private static IResult DevelopmentUser(bool isVerified)
 	{
-		// Temporary viewer for frontend development until session lookup is available.
 		var developmentUser = $$"""
 			{
 			    "id": "aoife-byrne",
