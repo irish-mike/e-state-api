@@ -1,3 +1,4 @@
+using EState.Api.Modules.Auth.Endpoints;
 using EState.Api.Modules.Health;
 using EState.Api.Modules.Listings;
 using EState.Api.Modules.Users.Endpoints;
@@ -18,6 +19,7 @@ internal static class EndpointRegistration
 	private static ApiEndpointGroup[] CreateEndpointGroups()
 	{
 		return [
+			new AuthEndpoints(),
 			new HealthEndpointsGroup(),
 			new ListingEndpoints(),
 			new UserEndpoints(),
