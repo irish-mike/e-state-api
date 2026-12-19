@@ -9,11 +9,44 @@ public sealed class UserEndpoints : ApiEndpointGroup
 	protected override void MapRoutes(RouteGroupBuilder group)
 	{
 		group.MapGet("/me", GetCurrentUser);
+		group.MapPost("/verify", VerifyUser);
 	}
 
-	private static IResult GetCurrentUser()
+	private static IResult GetCurrentUser(IHostEnvironment environment)
 	{
-		// Until authentication is connected, every viewer is signed out.
-		return Results.Text("null", "application/json");
+		if (!environment.IsDevelopment())
+			return Results.Text("null", "application/json");
+
+		return DevelopmentUser(isVerified: false);
+	}
+
+	private static IResult VerifyUser(IHostEnvironment environment)
+	{
+		if (!environment.IsDevelopment())
+			return Results.NotFound();
+
+		return DevelopmentUser(isVerified: true);
+	}
+
+	private static IResult DevelopmentUser(bool isVerified)
+	{
+		// Temporary viewer for frontend development until session lookup is available.
+		var developmentUser = $$"""
+			{
+			    "id": "aoife-byrne",
+			    "solicitor_id": "sarah-murphy",
+			    "first_name": "Aoife",
+			    "last_name": "Byrne",
+			    "email": "aoife.byrne@example.com",
+			    "address": "12 Maple Drive, Clonee, Dublin 15",
+			    "phone_number": "+353 1 555 0102",
+			    "is_verified": {{(isVerified ? "true" : "false")}},
+			    "profile_image_url": "/assets/mock/users/lina-maria.webp",
+			    "buyer_details": { "buyer_type": null, "buying_position": null },
+			    "seller_details": null
+			}
+			""";
+
+		return Results.Text(developmentUser, "application/json");
 	}
 }
