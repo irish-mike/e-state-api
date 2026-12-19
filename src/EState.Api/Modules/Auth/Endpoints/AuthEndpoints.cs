@@ -1,5 +1,6 @@
 using EState.Api.Shared.Endpoints;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 namespace EState.Api.Modules.Auth.Endpoints;
 
@@ -10,6 +11,7 @@ public sealed class AuthEndpoints : ApiEndpointGroup
 	protected override void MapRoutes(RouteGroupBuilder group)
 	{
 		group.MapGet("/login", Login);
+		group.MapPost("/logout", Logout);
 	}
 
 	private static IResult Login()
@@ -17,5 +19,15 @@ public sealed class AuthEndpoints : ApiEndpointGroup
 		return Results.Challenge(
 			new AuthenticationProperties { RedirectUri = "/" },
 			[AuthSchemes.Login]);
+	}
+
+	private static async Task<IResult> Logout(HttpContext context)
+	{
+		if (context.Request.Headers["Sec-Fetch-Site"] != "same-origin")
+			return Results.StatusCode(StatusCodes.Status403Forbidden);
+
+		await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+
+		return Results.NoContent();
 	}
 }
