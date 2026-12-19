@@ -15,6 +15,8 @@ internal static class ServiceRegistration
 		});
 		builder.Services.AddValidation();
 
+		builder.RegisterAuthentication();
+
 		builder.Services.ConfigureHttpJsonOptions(options =>
 		{
 			options.SerializerOptions.RespectNullableAnnotations = true;
