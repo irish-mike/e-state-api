@@ -1,7 +1,9 @@
 using EState.Application.Abstractions.Persistence;
 using EState.Application.Modules.Listings;
+using EState.Application.Modules.Users;
 using EState.Infrastructure.Persistence;
 using EState.Infrastructure.Persistence.Listings;
+using EState.Infrastructure.Persistence.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -23,6 +25,7 @@ public static class DependencyInjection
 
 		services.AddScoped<IListingReader, ListingReader>();
 		services.AddScoped<IListingWriter, ListingWriter>();
+		services.AddScoped<IUserReader, UserReader>();
 		services.AddScoped<IUnitOfWork>(services => services.GetRequiredService<EStateDbContext>());
 		services.AddScoped<IDatabaseConnectivity>(services => services.GetRequiredService<EStateDbContext>());
 

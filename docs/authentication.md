@@ -1,0 +1,28 @@
+# Authentication and account lookup
+
+## Sign-in
+
+1. The browser navigates to `GET /api/auth/login`. The API challenges the login scheme selected by `Authentication:Provider`.
+2. In Development, the local handler supplies the subject (`sub`) `aoife-byrne`. With `OpenIdConnect`, the browser visits the configured identity provider and returns through `/api/auth/callback`. The OpenID Connect handler validates the identity.
+3. ASP.NET Core issues a protected authentication cookie and redirects the browser to `/`. Sign-in establishes the identity without querying PostgreSQL.
+4. On subsequent requests, ASP.NET Core reads the cookie and restores the claims in `HttpContext.User`.
+
+See the [local provider setup](../README.md#authentication-provider) for switching providers.
+
+## Account lookup
+
+Use the authenticated principal's `sub` claim to call `IUserReader.FindByIdentityId`. Every signed-in session has a `sub`, because both login providers require one. The lookup matches the exact, case-sensitive value in `users.identity_id` and excludes soft-deleted users. Use the internal `users.id` for ownership and relationships.
+
+The unique index on `identity_id` assumes one trusted subject namespace per database. OpenID Connect scopes subjects to the issuer, and Entra can issue a different subject for each client ID. Keep development identities local and review account mappings before switching issuers or app registrations. See [OpenID Connect subject identifiers](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability).
+
+## Current-user contract
+
+The frontend calls `GET /api/user/me` after the redirect and when refreshing the profile. The responses are:
+
+| Session and account | Response | Frontend action |
+| --- | --- | --- |
+| Anonymous | `200` with JSON `null` | Show sign-in |
+| Authenticated, active user found | `200` with the e-state profile | Show the signed-in experience |
+| Authenticated, no active user found | `403` problem details with `code: "account_not_found"` | Explain that an account is needed and offer registration when available |
+
+Sign-in and profile reads never create accounts. Each operation that requires an e-state account must enforce that requirement on the server independently of whether the frontend called `/me`.

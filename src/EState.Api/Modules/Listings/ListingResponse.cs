@@ -18,20 +18,10 @@ internal static class ListingResponseMapping
 	public static ListingResponse ToResponse(this Listing listing)
 	{
 		var property = listing.Property;
-		var address = property.Address;
-
-		var addressResponse = new AddressResponse(
-			address.Id,
-			address.Line1,
-			address.Line2,
-			address.Town,
-			address.County,
-			address.Eircode,
-			address.CountryCode);
 
 		var propertyResponse = new PropertyResponse(
 			property.Id,
-			addressResponse,
+			property.Address.ToResponse(),
 			property.PropertyType,
 			property.Bedrooms,
 			property.Bathrooms,

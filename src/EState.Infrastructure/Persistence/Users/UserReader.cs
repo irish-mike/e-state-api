@@ -1,0 +1,16 @@
+using EState.Application.Modules.Users;
+using EState.Domain.Modules.Users;
+using Microsoft.EntityFrameworkCore;
+
+namespace EState.Infrastructure.Persistence.Users;
+
+internal sealed class UserReader(EStateDbContext db) : IUserReader
+{
+	public Task<User?> FindByIdentityId(string identityId, CancellationToken cancellationToken)
+	{
+		return db.Users
+			.AsNoTracking()
+			.Include(user => user.Address)
+			.SingleOrDefaultAsync(user => user.IdentityId == identityId && user.DeletedAt == null, cancellationToken);
+	}
+}

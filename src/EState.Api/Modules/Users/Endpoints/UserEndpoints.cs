@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using EState.Api.Shared.Endpoints;
+using EState.Application.Modules.Users;
 
 namespace EState.Api.Modules.Users.Endpoints;
 
@@ -9,17 +10,36 @@ public sealed class UserEndpoints : ApiEndpointGroup
 
 	protected override void MapRoutes(RouteGroupBuilder group)
 	{
-		group.MapGet("/me", GetCurrentUser);
+		group.MapGet("/me", GetCurrentUser)
+			.Produces<UserResponse>()
+			.ProducesProblem(StatusCodes.Status403Forbidden);
+
 		group.MapPost("/verify", VerifyUser);
 	}
 
-	private static IResult GetCurrentUser(ClaimsPrincipal user, IHostEnvironment environment)
+	private static async Task<IResult> GetCurrentUser(
+		ClaimsPrincipal principal,
+		IUserReader reader,
+		CancellationToken cancellationToken)
 	{
-		if (!environment.IsDevelopment() || user.Identity?.IsAuthenticated != true)
+		if (!principal.Identity!.IsAuthenticated)
 			return Results.Text("null", "application/json");
 
-		// TODO: Resolve the authenticated identity to its e-state user.
-		return DevelopmentUser(isVerified: false);
+		var identityId = principal.FindFirstValue("sub")!;
+		var user = await reader.FindByIdentityId(identityId, cancellationToken);
+
+		if (user is null)
+			return AccountNotFound();
+
+		return Results.Ok(user.ToResponse());
+	}
+
+	private static IResult AccountNotFound()
+	{
+		return Results.Problem(
+			statusCode: StatusCodes.Status403Forbidden,
+			title: "No e-state account exists for this identity.",
+			extensions: new Dictionary<string, object?> { ["code"] = "account_not_found" });
 	}
 
 	private static IResult VerifyUser(IHostEnvironment environment)
