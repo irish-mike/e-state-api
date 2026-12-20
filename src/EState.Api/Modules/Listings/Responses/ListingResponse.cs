@@ -1,8 +1,8 @@
-using EState.Api.Modules.Addresses;
-using EState.Api.Modules.Properties;
+using EState.Api.Modules.Addresses.Responses;
+using EState.Api.Modules.Properties.Responses;
 using EState.Domain.Modules.Listings;
 
-namespace EState.Api.Modules.Listings;
+namespace EState.Api.Modules.Listings.Responses;
 
 public sealed record ListingResponse(
 	Guid Id,

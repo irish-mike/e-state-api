@@ -4,5 +4,6 @@ namespace EState.Application.Modules.Users;
 
 public interface IUserWriter
 {
+	Task<User?> FindByIdentity(string identityId, CancellationToken cancellationToken);
 	void Add(User user);
 }

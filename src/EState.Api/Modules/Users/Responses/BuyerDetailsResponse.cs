@@ -1,6 +1,6 @@
 using EState.Domain.Modules.Users;
 
-namespace EState.Api.Modules.Users;
+namespace EState.Api.Modules.Users.Responses;
 
 public sealed record BuyerDetailsResponse(
 	BuyerType? BuyerType,

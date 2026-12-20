@@ -1,4 +1,5 @@
-﻿using EState.Api.Shared.Endpoints;
+﻿using EState.Api.Modules.Listings.Responses;
+using EState.Api.Shared.Endpoints;
 using EState.Application.Modules.Listings;
 
 namespace EState.Api.Modules.Listings;

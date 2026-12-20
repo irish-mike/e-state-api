@@ -201,10 +201,11 @@ EState.Api/
       Endpoints/
         ListingEndpoints.cs
         ListingsEndpoints.cs
-      ListingResponse.cs
+      Responses/
+        ListingResponse.cs
 ```
 
-Put shared input models in Application and bind them directly in Api when both layers need the same fields, validation, and semantics. Use a separate API request model when the HTTP contract needs a different shape or validation. Keep HTTP response models and their mappings in Api.
+Put shared input models in Application and bind them directly in Api when both layers need the same fields, validation, and semantics. Use a separate API request model when the HTTP contract needs a different shape or validation. Keep HTTP response models and their mappings in Api, in the module's `Responses/` folder with a `Response` suffix.
 
 Shared objects do not belong to an individual slice:
 
