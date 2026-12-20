@@ -9,6 +9,10 @@
 
 See the [local provider setup](../README.md#authentication-provider) for switching providers.
 
+## Sign-out
+
+The browser submits a form to `POST /api/auth/logout` from the frontend's own origin. Requests without `Sec-Fetch-Site: same-origin` receive `403`. The API clears the session cookie and signs out of the login provider. With `OpenIdConnect`, the browser visits the provider's sign-out page and returns through `/api/auth/signout-callback`. Both providers then redirect the browser to `/`.
+
 ## Account lookup
 
 Use the authenticated principal's `sub` claim to call `IUserReader.FindByIdentityId`. Every signed-in session has a `sub`, because both login providers require one. The lookup matches the exact, case-sensitive value in `users.identity_id` and excludes soft-deleted users. Use the internal `users.id` for ownership and relationships.

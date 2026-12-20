@@ -21,6 +21,7 @@ internal sealed class ConfigureOpenIdConnect(IOptions<IdentityProviderOptions> p
 
 		options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
 		options.CallbackPath = "/api/auth/callback";
+		options.SignedOutCallbackPath = "/api/auth/signout-callback";
 		options.ResponseType = OpenIdConnectResponseType.Code;
 		options.UsePkce = true;
 		options.Scope.Add("email");

@@ -11,7 +11,7 @@ internal sealed class DevelopmentLoginHandler(
 	ILoggerFactory logger,
 	UrlEncoder encoder,
 	IConfiguration configuration)
-	: AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
+	: SignOutAuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
 {
 	protected override Task<AuthenticateResult> HandleAuthenticateAsync()
 	{
@@ -28,5 +28,10 @@ internal sealed class DevelopmentLoginHandler(
 
 		await Context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
 		await Results.LocalRedirect(properties.RedirectUri ?? "/").ExecuteAsync(Context);
+	}
+
+	protected override async Task HandleSignOutAsync(AuthenticationProperties? properties)
+	{
+		await Results.LocalRedirect(properties!.RedirectUri!).ExecuteAsync(Context);
 	}
 }
