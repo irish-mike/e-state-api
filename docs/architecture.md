@@ -927,7 +927,7 @@ Use:
 - OpenAPI as the authoritative transport contract;
 - standard `ProblemDetails` error responses;
 - UTC timestamps;
-- snake-case JSON if retaining the frontend's current naming convention;
+- lowercase snake case for JSON property names and enum values;
 - explicit action endpoints for business workflows;
 - authorization on every protected endpoint;
 - optimistic concurrency and database constraints for important workflows.

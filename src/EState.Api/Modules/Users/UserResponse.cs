@@ -1,4 +1,3 @@
-using EState.Api.Modules.Addresses;
 using EState.Domain.Modules.Users;
 
 namespace EState.Api.Modules.Users;
@@ -11,7 +10,7 @@ public sealed record UserResponse(
 	string? PhoneNumber,
 	Guid? SolicitorId,
 	bool IsVerified,
-	AddressResponse? Address);
+	string? Address);
 
 internal static class UserResponseMapping
 {
@@ -25,6 +24,6 @@ internal static class UserResponseMapping
 			user.PhoneNumber,
 			user.SolicitorId,
 			user.IsVerified,
-			user.Address?.ToResponse());
+			user.Address?.ToString());
 	}
 }
