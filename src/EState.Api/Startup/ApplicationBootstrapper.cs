@@ -1,4 +1,5 @@
 using EState.Infrastructure;
+using Microsoft.AspNetCore.HttpOverrides;
 
 namespace EState.Api.Startup;
 
@@ -17,6 +18,11 @@ internal static class ApplicationBootstrapper
 
 		var app = builder.Build();
 
+		app.UseForwardedHeaders(new ForwardedHeadersOptions
+		{
+			ForwardedHeaders = ForwardedHeaders.XForwardedHost | ForwardedHeaders.XForwardedProto
+		});
+		app.UseAuthentication();
 		app.UseApiDocumentation();
 		app.UseHttpsRedirection();
 		app.MapApiEndpoints();

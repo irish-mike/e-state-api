@@ -9,6 +9,8 @@
 
 See the [local provider setup](../README.md#authentication-provider) for switching providers.
 
+The API builds callback URLs from `X-Forwarded-Host` and `X-Forwarded-Proto` when a loopback proxy sends them, such as the frontend's development proxy. Sign-in and sign-out then return the browser to the frontend's origin. Register each origin's `/api/auth/callback` and `/api/auth/signout-callback` URLs with the identity provider.
+
 ## Sign-out
 
 The browser submits a form to `POST /api/auth/logout` from the frontend's own origin. Requests without `Sec-Fetch-Site: same-origin` receive `403`. The API clears the session cookie and signs out of the login provider. With `OpenIdConnect`, the browser visits the provider's sign-out page and returns through `/api/auth/signout-callback`. Both providers then redirect the browser to `/`.
