@@ -1,6 +1,6 @@
 using EState.Domain.Modules.Addresses;
 
-namespace EState.Api.Modules.Addresses;
+namespace EState.Api.Modules.Addresses.Responses;
 
 public sealed record AddressResponse(
 	Guid Id,

@@ -3,6 +3,7 @@ using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace EState.Api.Modules.Auth;
 
@@ -21,11 +22,11 @@ internal sealed class DevelopmentLoginHandler(
 	protected override async Task HandleChallengeAsync(AuthenticationProperties properties)
 	{
 		var identity = new ClaimsIdentity(Scheme.Name);
-		identity.AddClaim(new Claim("iss", "development"));
-		identity.AddClaim(new Claim("sub", Setting("IdentityId")));
-		identity.AddClaim(new Claim("email", Setting("Email")));
-		identity.AddClaim(new Claim("given_name", Setting("GivenName")));
-		identity.AddClaim(new Claim("family_name", Setting("FamilyName")));
+		identity.AddClaim(new Claim(JwtRegisteredClaimNames.Iss, "development"));
+		identity.AddClaim(new Claim(JwtRegisteredClaimNames.Sub, Setting("IdentityId")));
+		identity.AddClaim(new Claim(JwtRegisteredClaimNames.Email, Setting("Email")));
+		identity.AddClaim(new Claim(JwtRegisteredClaimNames.GivenName, Setting("GivenName")));
+		identity.AddClaim(new Claim(JwtRegisteredClaimNames.FamilyName, Setting("FamilyName")));
 
 		await Context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
 		await Results.LocalRedirect(properties.RedirectUri ?? "/").ExecuteAsync(Context);

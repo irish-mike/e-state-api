@@ -23,13 +23,14 @@ The browser submits a form to `POST /api/auth/logout` from the frontend's own or
 | --- | --- |
 | Signed out | `401` |
 | Not `Sec-Fetch-Site: same-origin` | `403` |
+| Missing or blank `sub`, `email`, `given_name` or `family_name` claim | `403` |
 | Identity already has an account | `409` with `code: "already_registered"` |
 | Another account uses the email | `409` with `code: "email_in_use"` |
 | Otherwise | `201` with the current user |
 
 ## Account lookup
 
-Use the authenticated principal's `sub` claim to call `IUserReader.FindByIdentityId`. Every signed-in session has a `sub`, because both login providers require one. The lookup matches the exact, case-sensitive value in `users.identity_id` and excludes soft-deleted users. Use the internal `users.id` for ownership and relationships.
+Use the authenticated principal's `sub` claim to call `IUserReader.FindByIdentity`. Every signed-in session has a `sub`, because both login providers require one. The lookup matches the exact, case-sensitive value in `users.identity_id` and excludes soft-deleted users. Use the internal `users.id` for ownership and relationships.
 
 The unique index on `identity_id` assumes one trusted subject namespace per database. OpenID Connect scopes subjects to the issuer, and Entra can issue a different subject for each client ID. Keep development identities local and review account mappings before switching issuers or app registrations. See [OpenID Connect subject identifiers](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability).
 

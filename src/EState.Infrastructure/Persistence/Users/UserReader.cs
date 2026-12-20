@@ -6,13 +6,11 @@ namespace EState.Infrastructure.Persistence.Users;
 
 internal sealed class UserReader(EStateDbContext db) : IUserReader
 {
-	public Task<User?> FindByIdentityId(string identityId, CancellationToken cancellationToken)
+	public Task<User?> FindByIdentity(string identityId, CancellationToken cancellationToken)
 	{
 		return db.Users
 			.AsNoTracking()
-			.Include(user => user.Address)
-			.Include(user => user.BuyerProfile)
-			.SingleOrDefaultAsync(user => user.IdentityId == identityId && user.DeletedAt == null, cancellationToken);
+			.FindByIdentity(identityId, cancellationToken);
 	}
 
 	public Task<bool> EmailExists(string email, CancellationToken cancellationToken)

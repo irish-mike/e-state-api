@@ -1,7 +1,7 @@
-using EState.Api.Modules.Addresses;
+using EState.Api.Modules.Addresses.Responses;
 using EState.Domain.Modules.Properties;
 
-namespace EState.Api.Modules.Properties;
+namespace EState.Api.Modules.Properties.Responses;
 
 public sealed record PropertyResponse(
 	Guid Id,
