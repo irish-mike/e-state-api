@@ -9,7 +9,8 @@ namespace EState.Api.Modules.Auth;
 internal sealed class DevelopmentLoginHandler(
 	IOptionsMonitor<AuthenticationSchemeOptions> options,
 	ILoggerFactory logger,
-	UrlEncoder encoder)
+	UrlEncoder encoder,
+	IConfiguration configuration)
 	: AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
 {
 	protected override Task<AuthenticateResult> HandleAuthenticateAsync()
@@ -19,9 +20,11 @@ internal sealed class DevelopmentLoginHandler(
 
 	protected override async Task HandleChallengeAsync(AuthenticationProperties properties)
 	{
+		var identityId = configuration.GetRequiredSection("Authentication:Development:IdentityId").Value!;
+
 		var identity = new ClaimsIdentity(Scheme.Name);
 		identity.AddClaim(new Claim("iss", "development"));
-		identity.AddClaim(new Claim("sub", "aoife-byrne"));
+		identity.AddClaim(new Claim("sub", identityId));
 
 		await Context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
 		await Results.LocalRedirect(properties.RedirectUri ?? "/").ExecuteAsync(Context);

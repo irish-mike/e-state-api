@@ -3,7 +3,7 @@
 ## Sign-in
 
 1. The browser navigates to `GET /api/auth/login`. The API challenges the login scheme selected by `Authentication:Provider`.
-2. In Development, the local handler supplies the subject (`sub`) `aoife-byrne`. With `OpenIdConnect`, the browser visits the configured identity provider and returns through `/api/auth/callback`. The OpenID Connect handler validates the identity.
+2. In Development, the local handler supplies the subject (`sub`) configured in `Authentication:Development:IdentityId`. With `OpenIdConnect`, the browser visits the configured identity provider and returns through `/api/auth/callback`. The OpenID Connect handler validates the identity.
 3. ASP.NET Core issues a protected authentication cookie and redirects the browser to `/`. Sign-in establishes the identity without querying PostgreSQL.
 4. On subsequent requests, ASP.NET Core reads the cookie and restores the claims in `HttpContext.User`.
 
