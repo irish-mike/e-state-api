@@ -11,6 +11,7 @@ internal sealed class UserReader(EStateDbContext db) : IUserReader
 		return db.Users
 			.AsNoTracking()
 			.Include(user => user.Address)
+			.Include(user => user.BuyerProfile)
 			.SingleOrDefaultAsync(user => user.IdentityId == identityId && user.DeletedAt == null, cancellationToken);
 	}
 }
