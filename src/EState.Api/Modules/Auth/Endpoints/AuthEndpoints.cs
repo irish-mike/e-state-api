@@ -21,13 +21,13 @@ public sealed class AuthEndpoints : ApiEndpointGroup
 			[AuthSchemes.Login]);
 	}
 
-	private static async Task<IResult> Logout(HttpContext context)
+	private static IResult Logout(HttpContext context)
 	{
 		if (context.Request.Headers["Sec-Fetch-Site"] != "same-origin")
 			return Results.StatusCode(StatusCodes.Status403Forbidden);
 
-		await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-
-		return Results.NoContent();
+		return Results.SignOut(
+			new AuthenticationProperties { RedirectUri = "/" },
+			[CookieAuthenticationDefaults.AuthenticationScheme, AuthSchemes.Login]);
 	}
 }
