@@ -13,6 +13,7 @@ internal static class ApiJsonExtensions
 
 	private static void ConfigureJsonOptions(JsonOptions options)
 	{
+		options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower;
 		options.SerializerOptions.RespectNullableAnnotations = true;
 		options.SerializerOptions.Converters.Add(
 			new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower, allowIntegerValues: false));
