@@ -8,13 +8,18 @@ internal static class ApplicationBootstrapper
 	{
 		var builder = WebApplication.CreateBuilder(args);
 
-		builder.RegisterApplicationServices();
+		builder.Services.AddApiDocumentation();
+		builder.Services.AddValidation();
+		builder.Services.AddApiAuthentication(builder.Configuration, builder.Environment);
+		builder.Services.ConfigureApiJson();
+		builder.Services.AddApplicationServices();
 		builder.Services.AddInfrastructure(builder.Configuration);
 
 		var app = builder.Build();
 
-		app.ConfigureMiddleware();
-		app.RegisterEndpoints();
+		app.UseApiDocumentation();
+		app.UseHttpsRedirection();
+		app.MapApiEndpoints();
 
 		return app;
 	}
