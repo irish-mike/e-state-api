@@ -6,9 +6,9 @@ using EState.Api.Shared.Endpoints;
 
 namespace EState.Api.Startup;
 
-internal static class EndpointRegistration
+internal static class EndpointExtensions
 {
-	public static void RegisterEndpoints(this IEndpointRouteBuilder app)
+	public static void MapApiEndpoints(this IEndpointRouteBuilder app)
 	{
 		foreach (var group in CreateEndpointGroups())
 		{

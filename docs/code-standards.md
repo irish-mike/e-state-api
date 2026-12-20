@@ -1,4 +1,4 @@
-﻿# Code standards
+# Code standards
 
 Rules for writing readable, maintainable C# backend code.
 

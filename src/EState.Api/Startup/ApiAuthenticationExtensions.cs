@@ -5,21 +5,27 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 
 namespace EState.Api.Startup;
 
-internal static class AuthenticationConfiguration
+internal static class ApiAuthenticationExtensions
 {
-	public static void RegisterAuthentication(this WebApplicationBuilder builder)
+	public static IServiceCollection AddApiAuthentication(
+		this IServiceCollection services,
+		IConfiguration configuration,
+		IHostEnvironment environment)
 	{
-		var authentication = builder.Services
-			.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme);
+		var authentication = services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme);
 
 		RegisterSession(authentication);
-		RegisterLoginProvider(authentication, builder);
+		RegisterLoginProvider(authentication, configuration, environment);
+
+		return services;
 	}
 
-	private static void RegisterLoginProvider(AuthenticationBuilder authentication, WebApplicationBuilder builder)
+	private static void RegisterLoginProvider(
+		AuthenticationBuilder authentication,
+		IConfiguration configuration,
+		IHostEnvironment environment)
 	{
-		var provider = builder.Configuration
-			.GetValue<AuthenticationProvider?>("Authentication:Provider");
+		var provider = configuration.GetValue<AuthenticationProvider?>("Authentication:Provider");
 
 		switch (provider)
 		{
@@ -28,7 +34,7 @@ internal static class AuthenticationConfiguration
 				break;
 
 			case AuthenticationProvider.Development:
-				RegisterDevelopmentLogin(authentication, builder.Environment);
+				RegisterDevelopmentLogin(authentication, environment);
 				break;
 
 			default:
