@@ -14,4 +14,9 @@ internal sealed class UserReader(EStateDbContext db) : IUserReader
 			.Include(user => user.BuyerProfile)
 			.SingleOrDefaultAsync(user => user.IdentityId == identityId && user.DeletedAt == null, cancellationToken);
 	}
+
+	public Task<bool> EmailExists(string email, CancellationToken cancellationToken)
+	{
+		return db.Users.AnyAsync(user => user.Email == email, cancellationToken);
+	}
 }

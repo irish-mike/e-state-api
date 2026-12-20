@@ -48,7 +48,7 @@ On subsequent starts, run `make run` again. Use `make test` to run the tests and
 
 `make run` uses the Development environment. Its `Authentication:Provider` setting selects the local login handler, which signs in the seeded user whose `identity_id` matches `Authentication:Development:IdentityId` without external credentials. This handler accepts no password. Keep the development API local. Startup rejects the development provider in every other environment.
 
-To sign in as another seeded user, set the environment variable `Authentication__Development__IdentityId` (for example `niamh-kelly`), restart the API, then sign out and sign in again.
+To sign in as another seeded user, set the environment variable `Authentication__Development__IdentityId` (for example `niamh-kelly`), restart the API, then sign out and sign in again. To test registration, also set `Authentication__Development__Email`, `__GivenName` and `__FamilyName` for an identity that has no seeded user.
 
 `OpenIdConnect` is the default outside development. To use Entra or another OpenID Connect provider locally, set `Authentication:Provider` to `OpenIdConnect` in .NET user secrets. Configure `Authority`, `ClientId` and `ClientSecret` under `Authentication:IdentityProvider`. Keep credentials out of tracked settings files.
 

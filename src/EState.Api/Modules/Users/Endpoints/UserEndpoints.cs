@@ -14,6 +14,12 @@ public sealed class UserEndpoints : ApiEndpointGroup
 			.Produces<UserResponse>()
 			.ProducesProblem(StatusCodes.Status403Forbidden);
 
+		group.MapPost("/register", Register)
+			.RequireAuthorization()
+			.RequireSameOrigin()
+			.Produces<UserResponse>(StatusCodes.Status201Created)
+			.ProducesProblem(StatusCodes.Status409Conflict);
+
 		group.MapPost("/verify", VerifyUser);
 	}
 
@@ -32,6 +38,35 @@ public sealed class UserEndpoints : ApiEndpointGroup
 			return AccountNotFound();
 
 		return Results.Ok(user.ToResponse());
+	}
+
+	private static async Task<IResult> Register(
+		ClaimsPrincipal principal,
+		UserHandler handler,
+		CancellationToken cancellationToken)
+	{
+		var input = new RegisterUserInput(
+			principal.FindFirstValue("sub")!,
+			principal.FindFirstValue("email")!,
+			principal.FindFirstValue("given_name")!,
+			principal.FindFirstValue("family_name")!);
+
+		var result = await handler.Register(input, cancellationToken);
+
+		return result.Status switch
+		{
+			RegisterUserStatus.AlreadyRegistered => Conflict("already_registered", "An e-state account already exists for this identity."),
+			RegisterUserStatus.EmailInUse => Conflict("email_in_use", "Another e-state account uses this email address."),
+			_ => Results.Created("/api/user/me", result.User!.ToResponse())
+		};
+	}
+
+	private static IResult Conflict(string code, string title)
+	{
+		return Results.Problem(
+			statusCode: StatusCodes.Status409Conflict,
+			title: title,
+			extensions: new Dictionary<string, object?> { ["code"] = code });
 	}
 
 	private static IResult AccountNotFound()
