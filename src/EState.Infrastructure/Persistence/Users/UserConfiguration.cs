@@ -19,6 +19,11 @@ public sealed class UserConfiguration : EntityConfiguration<User>
 
 	private static void ConfigureColumns(EntityTypeBuilder<User> builder)
 	{
+		builder.Property(user => user.IdentityId)
+			.HasColumnName("identity_id")
+			.HasMaxLength(255)
+			.IsRequired();
+
 		builder.Property(user => user.FirstName)
 			.HasColumnName("first_name")
 			.HasMaxLength(100)
@@ -55,6 +60,10 @@ public sealed class UserConfiguration : EntityConfiguration<User>
 
 	private static void ConfigureIndexes(EntityTypeBuilder<User> builder)
 	{
+		builder.HasIndex(user => user.IdentityId)
+			.IsUnique()
+			.HasDatabaseName("ux_users_identity_id");
+
 		builder.HasIndex(user => user.Email)
 			.IsUnique()
 			.HasDatabaseName("ux_users_email");

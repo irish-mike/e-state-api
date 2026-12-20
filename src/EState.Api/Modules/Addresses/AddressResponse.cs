@@ -1,3 +1,5 @@
+using EState.Domain.Modules.Addresses;
+
 namespace EState.Api.Modules.Addresses;
 
 public sealed record AddressResponse(
@@ -8,3 +10,18 @@ public sealed record AddressResponse(
 	string County,
 	string Eircode,
 	string CountryCode);
+
+internal static class AddressResponseMapping
+{
+	public static AddressResponse ToResponse(this Address address)
+	{
+		return new AddressResponse(
+			address.Id,
+			address.Line1,
+			address.Line2,
+			address.Town,
+			address.County,
+			address.Eircode,
+			address.CountryCode);
+	}
+}

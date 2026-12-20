@@ -10,13 +10,13 @@ VALUES
     ('10000000-0000-4000-8000-000000000006', '21 Riverbank Road', NULL, 'Trim', 'Meath', 'C15 A106')
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO users (id, first_name, last_name, email, phone_number, address_id, is_verified)
+INSERT INTO users (id, identity_id, first_name, last_name, email, phone_number, address_id, is_verified)
 VALUES
-    ('20000000-0000-4000-8000-000000000001', 'Michael', 'Grinnell', 'michael.grinnell@example.com', '+353 1 555 0101', '10000000-0000-4000-8000-000000000003', true),
-    ('20000000-0000-4000-8000-000000000002', 'Aoife', 'Byrne', 'aoife.byrne@example.com', '+353 1 555 0102', '10000000-0000-4000-8000-000000000004', false),
-    ('20000000-0000-4000-8000-000000000003', 'Patrick', 'and Cara', 'patrick.cara@example.com', '+353 1 555 0103', '10000000-0000-4000-8000-000000000001', true),
-    ('20000000-0000-4000-8000-000000000004', 'Ciarán', 'Murphy', 'ciaran.murphy@example.com', '+353 1 555 0104', '10000000-0000-4000-8000-000000000005', true),
-    ('20000000-0000-4000-8000-000000000005', 'Niamh', 'Kelly', 'niamh.kelly@example.com', '+353 1 555 0105', '10000000-0000-4000-8000-000000000006', false)
+    ('20000000-0000-4000-8000-000000000001', 'michael-grinnell', 'Michael', 'Grinnell', 'michael.grinnell@example.com', '+353 1 555 0101', '10000000-0000-4000-8000-000000000003', true),
+    ('20000000-0000-4000-8000-000000000002', 'aoife-byrne', 'Aoife', 'Byrne', 'aoife.byrne@example.com', '+353 1 555 0102', '10000000-0000-4000-8000-000000000004', false),
+    ('20000000-0000-4000-8000-000000000003', 'patrick-and-cara', 'Patrick', 'and Cara', 'patrick.cara@example.com', '+353 1 555 0103', '10000000-0000-4000-8000-000000000001', true),
+    ('20000000-0000-4000-8000-000000000004', 'ciaran-murphy', 'Ciarán', 'Murphy', 'ciaran.murphy@example.com', '+353 1 555 0104', '10000000-0000-4000-8000-000000000005', true),
+    ('20000000-0000-4000-8000-000000000005', 'niamh-kelly', 'Niamh', 'Kelly', 'niamh.kelly@example.com', '+353 1 555 0105', '10000000-0000-4000-8000-000000000006', false)
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO properties (

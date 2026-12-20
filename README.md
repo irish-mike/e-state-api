@@ -67,4 +67,5 @@ Rules live in [`.editorconfig`](.editorconfig).
 
 ## Further documentation
 
-- [Architecture](docs/backend-architecture.md)
+- [Authentication and account lookup](docs/authentication.md)
+- [Architecture](docs/architecture.md)
