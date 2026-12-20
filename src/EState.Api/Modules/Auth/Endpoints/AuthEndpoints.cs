@@ -11,7 +11,8 @@ public sealed class AuthEndpoints : ApiEndpointGroup
 	protected override void MapRoutes(RouteGroupBuilder group)
 	{
 		group.MapGet("/login", Login);
-		group.MapPost("/logout", (Delegate)Logout);
+		group.MapPost("/logout", Logout)
+			.RequireSameOrigin();
 	}
 
 	private static IResult Login()
@@ -21,11 +22,8 @@ public sealed class AuthEndpoints : ApiEndpointGroup
 			[AuthSchemes.Login]);
 	}
 
-	private static IResult Logout(HttpContext context)
+	private static IResult Logout()
 	{
-		if (context.Request.Headers["Sec-Fetch-Site"] != "same-origin")
-			return Results.StatusCode(StatusCodes.Status403Forbidden);
-
 		return Results.SignOut(
 			new AuthenticationProperties { RedirectUri = "/" },
 			[CookieAuthenticationDefaults.AuthenticationScheme, AuthSchemes.Login]);

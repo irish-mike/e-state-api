@@ -16,6 +16,7 @@ internal static class ApiAuthenticationExtensions
 
 		RegisterSession(authentication);
 		RegisterLoginProvider(authentication, configuration, environment);
+		services.AddAuthorization();
 
 		return services;
 	}

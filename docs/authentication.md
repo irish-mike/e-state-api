@@ -3,7 +3,7 @@
 ## Sign-in
 
 1. The browser navigates to `GET /api/auth/login`. The API challenges the login scheme selected by `Authentication:Provider`.
-2. In Development, the local handler supplies the subject (`sub`) configured in `Authentication:Development:IdentityId`. With `OpenIdConnect`, the browser visits the configured identity provider and returns through `/api/auth/callback`. The OpenID Connect handler validates the identity.
+2. In Development, the local handler supplies the `sub`, `email`, `given_name` and `family_name` claims configured in `Authentication:Development`. With `OpenIdConnect`, the browser visits the configured identity provider and returns through `/api/auth/callback`. The OpenID Connect handler validates the identity.
 3. ASP.NET Core issues a protected authentication cookie and redirects the browser to `/`. Sign-in establishes the identity without querying PostgreSQL.
 4. On subsequent requests, ASP.NET Core reads the cookie and restores the claims in `HttpContext.User`.
 
@@ -14,6 +14,18 @@ The API builds callback URLs from `X-Forwarded-Host` and `X-Forwarded-Proto` whe
 ## Sign-out
 
 The browser submits a form to `POST /api/auth/logout` from the frontend's own origin. Requests without `Sec-Fetch-Site: same-origin` receive `403`. The API clears the session cookie and signs out of the login provider. With `OpenIdConnect`, the browser visits the provider's sign-out page and returns through `/api/auth/signout-callback`. Both providers then redirect the browser to `/`.
+
+## Registration
+
+`POST /api/user/register` creates the e-state account for the signed-in identity. It takes no body: `identity_id`, `email`, `first_name` and `last_name` come from the session's `sub`, `email`, `given_name` and `family_name` claims. Email comes only from the identity provider, which has verified it.
+
+| Request | Response |
+| --- | --- |
+| Signed out | `401` |
+| Not `Sec-Fetch-Site: same-origin` | `403` |
+| Identity already has an account | `409` with `code: "already_registered"` |
+| Another account uses the email | `409` with `code: "email_in_use"` |
+| Otherwise | `201` with the current user |
 
 ## Account lookup
 

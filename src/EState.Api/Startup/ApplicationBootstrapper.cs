@@ -23,6 +23,7 @@ internal static class ApplicationBootstrapper
 			ForwardedHeaders = ForwardedHeaders.XForwardedHost | ForwardedHeaders.XForwardedProto
 		});
 		app.UseAuthentication();
+		app.UseAuthorization();
 		app.UseApiDocumentation();
 		app.UseHttpsRedirection();
 		app.MapApiEndpoints();

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Extensions.Options;
 
@@ -20,6 +21,7 @@ internal sealed class ConfigureCookies(IOptions<AuthSessionOptions> sessionOptio
 		options.SlidingExpiration = session.SlidingExpiration;
 
 		options.Events.OnSigningIn = OnSigningIn;
+		options.Events.OnRedirectToLogin = OnRedirectToLogin;
 	}
 
 	public void Configure(CookieAuthenticationOptions options) => Configure(Options.DefaultName, options);
@@ -27,6 +29,13 @@ internal sealed class ConfigureCookies(IOptions<AuthSessionOptions> sessionOptio
 	private Task OnSigningIn(CookieSigningInContext context)
 	{
 		context.Properties.IsPersistent = sessionOptions.Value.IsPersistent;
+
+		return Task.CompletedTask;
+	}
+
+	private static Task OnRedirectToLogin(RedirectContext<CookieAuthenticationOptions> context)
+	{
+		context.Response.StatusCode = StatusCodes.Status401Unauthorized;
 
 		return Task.CompletedTask;
 	}
