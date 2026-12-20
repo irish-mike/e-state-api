@@ -15,4 +15,5 @@ public sealed class User : Entity
 	public Guid? SolicitorId { get; set; }
 	public string? ProfileImageKey { get; set; }
 	public bool IsVerified { get; set; }
+	public BuyerProfile? BuyerProfile { get; set; }
 }

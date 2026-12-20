@@ -19,6 +19,13 @@ VALUES
     ('20000000-0000-4000-8000-000000000005', 'niamh-kelly', 'Niamh', 'Kelly', 'niamh.kelly@example.com', '+353 1 555 0105', '10000000-0000-4000-8000-000000000006', false)
 ON CONFLICT (id) DO NOTHING;
 
+INSERT INTO buyer_profiles (id, user_id, buyer_type, buying_position)
+VALUES
+    ('50000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', 'moving_home', 'dependent_on_sale'),
+    ('50000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000002', 'first_time_buyer', 'approval_in_principle'),
+    ('50000000-0000-4000-8000-000000000003', '20000000-0000-4000-8000-000000000004', 'investment', 'cash_buyer')
+ON CONFLICT (id) DO NOTHING;
+
 INSERT INTO properties (
     id, address_id, property_type, bedrooms, bathrooms, year_built,
     ber_rating, floor_area_sqm, description, created_at, updated_at)

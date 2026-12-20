@@ -10,7 +10,8 @@ public sealed record UserResponse(
 	string? PhoneNumber,
 	Guid? SolicitorId,
 	bool IsVerified,
-	string? Address);
+	string? Address,
+	BuyerDetailsResponse? BuyerDetails);
 
 internal static class UserResponseMapping
 {
@@ -24,6 +25,7 @@ internal static class UserResponseMapping
 			user.PhoneNumber,
 			user.SolicitorId,
 			user.IsVerified,
-			user.Address?.ToString());
+			user.Address?.ToString(),
+			user.BuyerProfile?.ToResponse());
 	}
 }
