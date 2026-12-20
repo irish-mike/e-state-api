@@ -23,6 +23,7 @@ internal sealed class ConfigureOpenIdConnect(IOptions<IdentityProviderOptions> p
 		options.CallbackPath = "/api/auth/callback";
 		options.ResponseType = OpenIdConnectResponseType.Code;
 		options.UsePkce = true;
+		options.Scope.Add("email");
 		options.MapInboundClaims = false;
 	}
 
