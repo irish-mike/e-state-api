@@ -25,9 +25,9 @@ internal sealed class AuthHandler(UserHandler handler, ILogger<AuthHandler> logg
 	private async Task<bool> AccountExists(ClaimsPrincipal principal, CancellationToken cancellationToken)
 	{
 		var identityId = principal.GetRequiredIdentityId();
-		var result = await handler.GetCurrentUser(identityId, cancellationToken);
+		var user = await handler.GetCurrentUser(identityId, cancellationToken);
 
-		return result.User is not null;
+		return user is not null;
 	}
 
 	private async Task<bool> CreateAccount(ClaimsPrincipal principal, CancellationToken cancellationToken)

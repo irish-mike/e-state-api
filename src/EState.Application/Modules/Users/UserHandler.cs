@@ -5,13 +5,12 @@ namespace EState.Application.Modules.Users;
 
 public class UserHandler(IUserReader reader, IUserWriter writer, IUnitOfWork unitOfWork)
 {
-	public async Task<CurrentUserResult> GetCurrentUser(string? identityId, CancellationToken cancellationToken)
+	public async Task<User?> GetCurrentUser(string? identityId, CancellationToken cancellationToken)
 	{
 		if (identityId is null)
-			return new CurrentUserResult(IsAuthenticated: false, User: null);
+			return null;
 
-		var user = await reader.FindByIdentity(identityId, cancellationToken);
-		return new CurrentUserResult(IsAuthenticated: true, User: user);
+		return await reader.FindByIdentity(identityId, cancellationToken);
 	}
 
 	public async Task<RegisterUserResult> Register(RegisterUserInput input, CancellationToken cancellationToken)

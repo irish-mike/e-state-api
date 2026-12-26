@@ -24,19 +24,6 @@ When a user returns from the identity provider, `AuthHandler.SetUpAccount` looks
 
 The local handler does not create accounts, so `Authentication:Development:IdentityId` must match a seeded user.
 
-## Registration
-
-`POST /api/user/register` creates the e-state account for the signed-in identity. It takes no body: `identity_id`, `email`, `first_name` and `last_name` come from the session's `sub`, `email`, `given_name` and `family_name` claims. Email comes only from the identity provider, which has verified it.
-
-| Request | Response |
-| --- | --- |
-| Signed out | `401` |
-| Not `Sec-Fetch-Site: same-origin` | `403` |
-| Missing or blank `sub`, `email`, `given_name` or `family_name` claim | `403` |
-| Identity already has an account | `409` with `code: "already_registered"` |
-| Another account uses the email | `409` with `code: "email_in_use"` |
-| Otherwise | `201` with the current user |
-
 ## Account lookup
 
 Use the authenticated principal's `sub` claim to call `IUserReader.FindByIdentity`. Every signed-in session has a `sub`, because both login providers require one. The lookup matches the exact, case-sensitive value in `users.identity_id` and excludes soft-deleted users. Use the internal `users.id` for ownership and relationships.

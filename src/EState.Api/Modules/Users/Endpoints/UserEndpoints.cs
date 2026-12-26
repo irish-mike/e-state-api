@@ -1,6 +1,5 @@
 using System.Security.Claims;
 using EState.Api.Modules.Auth;
-using EState.Api.Modules.Users.Requests;
 using EState.Api.Modules.Users.Responses;
 using EState.Api.Shared.Endpoints;
 using EState.Application.Modules.Users;
@@ -14,14 +13,7 @@ public sealed class UserEndpoints : ApiEndpointGroup
 	protected override void MapRoutes(RouteGroupBuilder group)
 	{
 		group.MapGet("/me", GetCurrentUser)
-			.Produces<UserResponse>()
-			.ProducesProblem(StatusCodes.Status403Forbidden);
-
-		group.MapPost("/register", Register)
-			.RequireAuthorization()
-			.RequireSameOrigin()
-			.Produces<UserResponse>(StatusCodes.Status201Created)
-			.ProducesProblem(StatusCodes.Status409Conflict);
+			.Produces<UserResponse>();
 
 		group.MapPost("/verify", VerifyUser)
 			.RequireAuthorization()
@@ -36,20 +28,9 @@ public sealed class UserEndpoints : ApiEndpointGroup
 		CancellationToken cancellationToken)
 	{
 		var identityId = principal.GetCurrentIdentityId();
-		var result = await handler.GetCurrentUser(identityId, cancellationToken);
+		var user = await handler.GetCurrentUser(identityId, cancellationToken);
 
-		return result.ToHttpResult();
-	}
-
-	private static async Task<IResult> Register(
-		ClaimsPrincipal principal,
-		UserHandler handler,
-		CancellationToken cancellationToken)
-	{
-		var input = principal.ToRegisterUserInput();
-		var result = await handler.Register(input, cancellationToken);
-
-		return result.ToHttpResult();
+		return user.ToCurrentUserHttpResult();
 	}
 
 	private static async Task<IResult> VerifyUser(
