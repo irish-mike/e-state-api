@@ -7,6 +7,8 @@
 3. ASP.NET Core issues a protected authentication cookie and redirects the browser to `/`. Sign-in establishes the identity without querying PostgreSQL.
 4. On subsequent requests, ASP.NET Core reads the cookie and restores the claims in `HttpContext.User`.
 
+`GET /api/auth/signup` follows the same flow and adds `prompt=create`, which opens the provider's create-account page. The local handler ignores the prompt.
+
 See the [local provider setup](../README.md#authentication-provider) for switching providers.
 
 The API builds callback URLs from `X-Forwarded-Host` and `X-Forwarded-Proto` when a loopback proxy sends them, such as the frontend's development proxy. Sign-in and sign-out then return the browser to the frontend's origin. Register each origin's `/api/auth/callback` and `/api/auth/signout-callback` URLs with the identity provider.
