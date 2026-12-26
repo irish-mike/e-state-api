@@ -4,21 +4,31 @@ using EState.Application.Modules.Users;
 
 namespace EState.Api.Modules.Auth;
 
+internal enum AccountSetupResult
+{
+	Existing,
+	Created,
+	Failed
+}
+
 internal sealed class AuthHandler(UserHandler handler, ILogger<AuthHandler> logger)
 {
-	public async Task<bool> SetUpAccount(ClaimsPrincipal principal, CancellationToken cancellationToken)
+	public async Task<AccountSetupResult> SetUpAccount(ClaimsPrincipal principal, CancellationToken cancellationToken)
 	{
 		try
 		{
 			if (await AccountExists(principal, cancellationToken))
-				return true;
+				return AccountSetupResult.Existing;
 
-			return await CreateAccount(principal, cancellationToken);
+			if (await CreateAccount(principal, cancellationToken))
+				return AccountSetupResult.Created;
+
+			return AccountSetupResult.Failed;
 		}
 		catch (Exception exception)
 		{
 			logger.LogError(exception, "Account could not be set up during sign-in.");
-			return false;
+			return AccountSetupResult.Failed;
 		}
 	}
 

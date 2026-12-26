@@ -5,7 +5,7 @@
 1. The browser navigates to `GET /api/auth/login`. The API challenges the login scheme selected by `Authentication:Provider`.
 2. In Development, the local handler supplies the `sub`, `email`, `given_name` and `family_name` claims configured in `Authentication:Development`. With `OpenIdConnect`, the browser visits the configured identity provider and returns through `/api/auth/callback`. The OpenID Connect handler validates the identity.
 3. With `OpenIdConnect`, the API creates an e-state account if the identity has none. See [account creation](#account-creation).
-4. ASP.NET Core issues a protected authentication cookie and redirects the browser to `/`.
+4. ASP.NET Core issues a protected authentication cookie. With `OpenIdConnect`, it redirects the browser to `/auth/complete/` with the [result](#account-creation). The local handler redirects to `/`.
 5. On subsequent requests, ASP.NET Core reads the cookie and restores the claims in `HttpContext.User`.
 
 `GET /api/auth/signup` follows the same flow and adds `prompt=create`, which opens the provider's create-account page. The local handler ignores the prompt.
@@ -20,7 +20,9 @@ The browser submits a form to `POST /api/auth/logout` from the frontend's own or
 
 ## Account creation
 
-When a user returns from the identity provider, `AuthHandler.SetUpAccount` looks up the `sub` claim. If no account exists, it creates one from the `sub`, `email`, `given_name` and `family_name` claims. If the account cannot be created, the API logs the reason and redirects the browser to `/sign-in-error/` without signing the user in. Errors returned by the identity provider are handled the same way.
+When a user returns from the identity provider, `AuthHandler.SetUpAccount` looks up the `sub` claim. If no account exists, it creates one from the `sub`, `email`, `given_name` and `family_name` claims. If the account cannot be created, the API logs the reason and does not sign the user in. Errors returned by the identity provider are handled the same way.
+
+The API then redirects the browser to `/auth/complete/` with a `result` of `created`, `existing` or `failed`. The frontend decides which page to show.
 
 The local handler does not create accounts, so `Authentication:Development:IdentityId` must match a seeded user.
 

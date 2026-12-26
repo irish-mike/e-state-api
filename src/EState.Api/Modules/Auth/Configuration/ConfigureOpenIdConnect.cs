@@ -11,7 +11,7 @@ internal sealed class ConfigureOpenIdConnect(
 	ILogger<ConfigureOpenIdConnect> logger)
 	: IConfigureNamedOptions<OpenIdConnectOptions>
 {
-	private const string SignInErrorPath = "/sign-in-error/";
+	private const string SignInCompletePath = "/auth/complete/";
 
 	public void Configure(string? name, OpenIdConnectOptions options)
 	{
@@ -41,19 +41,29 @@ internal sealed class ConfigureOpenIdConnect(
 	private static async Task OnTicketReceived(TicketReceivedContext context)
 	{
 		var authHandler = context.HttpContext.RequestServices.GetRequiredService<AuthHandler>();
+		var result = await authHandler.SetUpAccount(context.Principal!, context.HttpContext.RequestAborted);
 
-		if (await authHandler.SetUpAccount(context.Principal!, context.HttpContext.RequestAborted))
+		if (result == AccountSetupResult.Failed)
+		{
+			context.Response.Redirect($"{SignInCompletePath}?result=failed");
+			context.HandleResponse();
 			return;
+		}
 
-		context.Response.Redirect(SignInErrorPath);
-		context.HandleResponse();
+		if (result == AccountSetupResult.Created)
+		{
+			context.ReturnUri = $"{SignInCompletePath}?result=created";
+			return;
+		}
+
+		context.ReturnUri = $"{SignInCompletePath}?result=existing";
 	}
 
 	private Task OnRemoteFailure(RemoteFailureContext context)
 	{
 		logger.LogWarning(context.Failure, "The identity provider did not complete the sign-in.");
 
-		context.Response.Redirect(SignInErrorPath);
+		context.Response.Redirect($"{SignInCompletePath}?result=failed");
 		context.HandleResponse();
 
 		return Task.CompletedTask;
