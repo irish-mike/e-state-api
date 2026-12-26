@@ -14,6 +14,12 @@ See the [local provider setup](../README.md#authentication-provider) for switchi
 
 The API builds callback URLs from `X-Forwarded-Host` and `X-Forwarded-Proto` when a loopback proxy sends them, such as the frontend's development proxy. Sign-in and sign-out then return the browser to the frontend's origin. Register each origin's `/api/auth/callback` and `/api/auth/signout-callback` URLs with the identity provider.
 
+## Sign-in page branding
+
+[`tools/entra/e-state-entra.css`](../tools/entra/e-state-entra.css) styles the sign-in pages hosted by Microsoft Entra External ID. Edit it here, then upload it in the Entra admin center under **Company branding** > **Layout** > **Custom CSS**. Entra does not read it from the repository, so upload it to each tenant after a change. Keep its colours, radii and focus styles in line with `src/styles` in the web app.
+
+Use the selectors in the [Entra CSS reference](https://learn.microsoft.com/en-us/entra/fundamentals/reference-company-branding-css-template) where possible. `.ext-banner-logo`, `.ext-button-field-container` and `.ext-header-description` come from the page markup and are not in that reference, so check the logo and buttons if Microsoft changes the page.
+
 ## Sign-out
 
 The browser submits a form to `POST /api/auth/logout` from the frontend's own origin. Requests without `Sec-Fetch-Site: same-origin` receive `403`. The API clears the session cookie and signs out of the login provider. With `OpenIdConnect`, the browser visits the provider's sign-out page and returns through `/api/auth/signout-callback`. Both providers then redirect the browser to `/`.

@@ -1,0 +1,181 @@
+/*
+ * e-state | Microsoft Entra External ID | Full-screen background
+ *
+ * Upload in the Entra admin center under Company branding > Layout > Custom CSS.
+ * Colours, radii and focus styles mirror e-state-web/src/styles.
+ */
+
+/* Page */
+body {
+    font-family: Inter, "Segoe UI", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 24px;
+    background-color: #f9fafb;
+    color: #111827;
+}
+
+.ext-middle,
+.ext-footer {
+    background-color: #f9fafb;
+}
+
+/* Card */
+.ext-sign-in-box {
+    background-color: #ffffff;
+    color: #111827;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(17, 24, 39, 0.07);
+}
+
+.ext-banner-logo {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 36px;
+    margin: 0 0 28px;
+}
+
+.ext-title {
+    color: #111827;
+    font-weight: 600;
+}
+
+.ext-subtitle,
+.ext-header-description,
+.ext-boilerplate-text {
+    color: #4b5563;
+    font-size: 16px;
+    line-height: 24px;
+}
+
+/* Links */
+a, a:link, .ext-link, .ext-footer-item {
+    color: #056f92;
+    text-decoration: underline;
+}
+
+a:hover, a:focus, .ext-link:hover, .ext-footer-item:hover {
+    color: #045671;
+}
+
+a:focus,
+.ext-link:focus,
+.ext-footer-item:focus {
+    border-radius: 2px;
+    outline: 2px solid #056f92;
+    outline-offset: 2px;
+}
+
+/* Fields */
+/* Entra sets the field's border colour inline, so these border colours need !important. */
+.ext-input.ext-text-box {
+    height: 44px;
+    margin-top: 8px;
+    padding: 8px 16px;
+    box-sizing: border-box;
+    background-color: #f9fafb;
+    color: #111827;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 24px;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 6px;
+}
+
+.ext-input.ext-text-box:hover {
+    border-color: #d1d5db !important;
+}
+
+/* A soft ring replaces the offset outline, which covered the label above the field. */
+/* The transparent outline becomes visible in Windows high contrast mode. */
+.ext-input.ext-text-box:focus,
+.ext-input.ext-text-box:focus:hover {
+    background-color: #ffffff;
+    border-color: #80b2c4 !important;
+    box-shadow: 0 0 0 3px rgba(5, 111, 146, 0.12);
+    outline: 2px solid transparent;
+    outline-offset: 0;
+}
+
+.ext-error {
+    color: #b91c1c;
+}
+
+.ext-input.ext-text-box.ext-has-error {
+    border-color: #b91c1c !important;
+}
+
+.ext-input.ext-text-box.ext-has-error:focus {
+    border-color: #b91c1c !important;
+    box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
+}
+
+/* Buttons */
+/* Entra reserves 36px for this row, so buttons much taller than 40px would crowd the content above. */
+/* Entra adds 4px between buttons, which makes the space 8px. */
+.ext-button-field-container {
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+}
+
+.ext-button.ext-primary,
+.ext-button.ext-secondary {
+    min-height: 40px;
+    padding: 8px 20px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+.ext-button.ext-primary {
+    color: #ffffff;
+    background-color: #056f92;
+    border: 1px solid #056f92;
+}
+
+.ext-button.ext-primary:hover,
+.ext-button.ext-primary:focus,
+.ext-button.ext-primary:active {
+    color: #ffffff;
+    background-color: #045671;
+    border-color: #045671;
+}
+
+.ext-button.ext-secondary {
+    color: #111827;
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+}
+
+.ext-button.ext-secondary:hover,
+.ext-button.ext-secondary:focus,
+.ext-button.ext-secondary:active {
+    color: #111827;
+    background-color: #ffffff;
+    border-color: #d1d5db;
+}
+
+.ext-button.ext-primary:focus,
+.ext-button.ext-secondary:focus {
+    text-decoration: none;
+    outline: 2px solid #056f92;
+    outline-offset: 2px;
+}
+
+/* Mobile: the card fills the screen, as page cards do in the web app. */
+@media (max-width: 600px) {
+    body,
+    .ext-middle,
+    .ext-footer {
+        background-color: #ffffff;
+    }
+
+    .ext-sign-in-box {
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+}
