@@ -7,7 +7,7 @@ internal static class UserHttpResults
 {
 	public static IResult ToHttpResult(this CurrentUserResult result)
 	{
-		if (!result.IsAuthenticated)
+		if (result.User is null)
 			return Results.Text("null", "application/json");
 
 		return result.User.ToHttpResult();

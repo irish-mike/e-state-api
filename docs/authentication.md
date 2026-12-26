@@ -4,8 +4,9 @@
 
 1. The browser navigates to `GET /api/auth/login`. The API challenges the login scheme selected by `Authentication:Provider`.
 2. In Development, the local handler supplies the `sub`, `email`, `given_name` and `family_name` claims configured in `Authentication:Development`. With `OpenIdConnect`, the browser visits the configured identity provider and returns through `/api/auth/callback`. The OpenID Connect handler validates the identity.
-3. ASP.NET Core issues a protected authentication cookie and redirects the browser to `/`. Sign-in establishes the identity without querying PostgreSQL.
-4. On subsequent requests, ASP.NET Core reads the cookie and restores the claims in `HttpContext.User`.
+3. With `OpenIdConnect`, the API creates an e-state account if the identity has none. See [account creation](#account-creation).
+4. ASP.NET Core issues a protected authentication cookie and redirects the browser to `/`.
+5. On subsequent requests, ASP.NET Core reads the cookie and restores the claims in `HttpContext.User`.
 
 `GET /api/auth/signup` follows the same flow and adds `prompt=create`, which opens the provider's create-account page. The local handler ignores the prompt.
 
@@ -16,6 +17,12 @@ The API builds callback URLs from `X-Forwarded-Host` and `X-Forwarded-Proto` whe
 ## Sign-out
 
 The browser submits a form to `POST /api/auth/logout` from the frontend's own origin. Requests without `Sec-Fetch-Site: same-origin` receive `403`. The API clears the session cookie and signs out of the login provider. With `OpenIdConnect`, the browser visits the provider's sign-out page and returns through `/api/auth/signout-callback`. Both providers then redirect the browser to `/`.
+
+## Account creation
+
+When a user returns from the identity provider, `AuthHandler.SetUpAccount` looks up the `sub` claim. If no account exists, it creates one from the `sub`, `email`, `given_name` and `family_name` claims. If the account cannot be created, the API logs the reason and redirects the browser to `/sign-in-error/` without signing the user in.
+
+The local handler does not create accounts, so `Authentication:Development:IdentityId` must match a seeded user.
 
 ## Registration
 
@@ -44,6 +51,6 @@ The frontend calls `GET /api/user/me` after the redirect and when refreshing the
 | --- | --- | --- |
 | Anonymous | `200` with JSON `null` | Show sign-in |
 | Authenticated, active user found | `200` with the e-state profile | Show the signed-in experience |
-| Authenticated, no active user found | `403` problem details with `code: "account_not_found"` | Explain that an account is needed and offer registration when available |
+| Authenticated, no active user found | `200` with JSON `null` | Show sign-in |
 
-Sign-in and profile reads never create accounts. Each operation that requires an e-state account must enforce that requirement on the server independently of whether the frontend called `/me`.
+Profile reads never create accounts. Each operation that requires an e-state account must enforce that requirement on the server independently of whether the frontend called `/me`.

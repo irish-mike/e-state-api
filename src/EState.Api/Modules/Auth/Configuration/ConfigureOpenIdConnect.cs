@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.Extensions.Options;
@@ -26,7 +27,20 @@ internal sealed class ConfigureOpenIdConnect(IOptions<IdentityProviderOptions> p
 		options.UsePkce = true;
 		options.Scope.Add("email");
 		options.MapInboundClaims = false;
+
+		options.Events.OnTicketReceived = OnTicketReceived;
 	}
 
 	public void Configure(OpenIdConnectOptions options) => Configure(Options.DefaultName, options);
+
+	private static async Task OnTicketReceived(TicketReceivedContext context)
+	{
+		var authHandler = context.HttpContext.RequestServices.GetRequiredService<AuthHandler>();
+
+		if (await authHandler.SetUpAccount(context.Principal!, context.HttpContext.RequestAborted))
+			return;
+
+		context.Response.Redirect("/sign-in-error/");
+		context.HandleResponse();
+	}
 }
