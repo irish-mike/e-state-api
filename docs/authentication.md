@@ -20,7 +20,7 @@ The browser submits a form to `POST /api/auth/logout` from the frontend's own or
 
 ## Account creation
 
-When a user returns from the identity provider, `AuthHandler.SetUpAccount` looks up the `sub` claim. If no account exists, it creates one from the `sub`, `email`, `given_name` and `family_name` claims. If the account cannot be created, the API logs the reason and redirects the browser to `/sign-in-error/` without signing the user in.
+When a user returns from the identity provider, `AuthHandler.SetUpAccount` looks up the `sub` claim. If no account exists, it creates one from the `sub`, `email`, `given_name` and `family_name` claims. If the account cannot be created, the API logs the reason and redirects the browser to `/sign-in-error/` without signing the user in. Errors returned by the identity provider are handled the same way.
 
 The local handler does not create accounts, so `Authentication:Development:IdentityId` must match a seeded user.
 

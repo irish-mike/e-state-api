@@ -6,9 +6,13 @@ using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
 namespace EState.Api.Modules.Auth.Configuration;
 
-internal sealed class ConfigureOpenIdConnect(IOptions<IdentityProviderOptions> providerOptions)
+internal sealed class ConfigureOpenIdConnect(
+	IOptions<IdentityProviderOptions> providerOptions,
+	ILogger<ConfigureOpenIdConnect> logger)
 	: IConfigureNamedOptions<OpenIdConnectOptions>
 {
+	private const string SignInErrorPath = "/sign-in-error/";
+
 	public void Configure(string? name, OpenIdConnectOptions options)
 	{
 		if (name != AuthSchemes.Login)
@@ -29,6 +33,7 @@ internal sealed class ConfigureOpenIdConnect(IOptions<IdentityProviderOptions> p
 		options.MapInboundClaims = false;
 
 		options.Events.OnTicketReceived = OnTicketReceived;
+		options.Events.OnRemoteFailure = OnRemoteFailure;
 	}
 
 	public void Configure(OpenIdConnectOptions options) => Configure(Options.DefaultName, options);
@@ -40,7 +45,17 @@ internal sealed class ConfigureOpenIdConnect(IOptions<IdentityProviderOptions> p
 		if (await authHandler.SetUpAccount(context.Principal!, context.HttpContext.RequestAborted))
 			return;
 
-		context.Response.Redirect("/sign-in-error/");
+		context.Response.Redirect(SignInErrorPath);
 		context.HandleResponse();
+	}
+
+	private Task OnRemoteFailure(RemoteFailureContext context)
+	{
+		logger.LogWarning(context.Failure, "The identity provider did not complete the sign-in.");
+
+		context.Response.Redirect(SignInErrorPath);
+		context.HandleResponse();
+
+		return Task.CompletedTask;
 	}
 }
