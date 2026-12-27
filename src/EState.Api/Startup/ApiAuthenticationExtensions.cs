@@ -17,6 +17,7 @@ internal static class ApiAuthenticationExtensions
 		RegisterSession(authentication);
 		RegisterLoginProvider(authentication, configuration, environment);
 		services.AddScoped<AuthHandler>();
+		services.AddHttpClient<MicrosoftGraphClient>(client => client.Timeout = TimeSpan.FromSeconds(10));
 		services.AddAuthorization();
 
 		return services;

@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using EState.Api.Modules.Users.Requests;
 using EState.Application.Modules.Users;
+using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace EState.Api.Modules.Auth;
 
@@ -11,19 +12,26 @@ internal enum AccountSetupResult
 	Failed
 }
 
-internal sealed class AuthHandler(UserHandler handler, ILogger<AuthHandler> logger)
+internal sealed class AuthHandler(
+	UserHandler handler,
+	MicrosoftGraphClient graphClient,
+	ILogger<AuthHandler> logger)
 {
-	public async Task<AccountSetupResult> SetUpAccount(ClaimsPrincipal principal, CancellationToken cancellationToken)
+	public async Task<AccountSetupResult> SetUpAccount(
+		ClaimsPrincipal principal,
+		string? accessToken,
+		CancellationToken cancellationToken)
 	{
 		try
 		{
 			if (await AccountExists(principal, cancellationToken))
 				return AccountSetupResult.Existing;
 
-			if (await CreateAccount(principal, cancellationToken))
-				return AccountSetupResult.Created;
+			if (!await CreateAccount(principal, cancellationToken))
+				return AccountSetupResult.Failed;
 
-			return AccountSetupResult.Failed;
+			await SetDisplayName(principal, accessToken, cancellationToken);
+			return AccountSetupResult.Created;
 		}
 		catch (Exception exception)
 		{
@@ -50,5 +58,23 @@ internal sealed class AuthHandler(UserHandler handler, ILogger<AuthHandler> logg
 
 		logger.LogWarning("Account not created during sign-in: {Status}", result.Status);
 		return false;
+	}
+
+	private async Task SetDisplayName(
+		ClaimsPrincipal principal,
+		string? accessToken,
+		CancellationToken cancellationToken)
+	{
+		try
+		{
+			var firstName = principal.GetRequiredClaim(JwtRegisteredClaimNames.GivenName);
+			var lastName = principal.GetRequiredClaim(JwtRegisteredClaimNames.FamilyName);
+
+			await graphClient.SetDisplayName(accessToken, $"{firstName} {lastName}", cancellationToken);
+		}
+		catch (Exception exception)
+		{
+			logger.LogWarning(exception, "Display name could not be set in Entra.");
+		}
 	}
 }

@@ -50,7 +50,7 @@ On subsequent starts, run `make run` again. Use `make test` to run the tests and
 
 To sign in as another seeded user, set the environment variable `Authentication__Development__IdentityId` (for example `niamh-kelly`), restart the API, then sign out and sign in again.
 
-`OpenIdConnect` is the default outside development. To use Entra or another OpenID Connect provider locally, set `Authentication:Provider` to `OpenIdConnect` in .NET user secrets. Configure `Authority`, `ClientId` and `ClientSecret` under `Authentication:IdentityProvider`. Keep credentials out of tracked settings files.
+`OpenIdConnect` is the default outside development. To use Entra locally, set `Authentication:Provider` to `OpenIdConnect` in .NET user secrets. Configure `Authority`, `ClientId` and `ClientSecret` under `Authentication:IdentityProvider`. Keep credentials out of tracked settings files.
 
 ### Explore the API
 

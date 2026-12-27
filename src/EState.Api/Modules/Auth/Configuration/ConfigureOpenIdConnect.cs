@@ -13,6 +13,7 @@ internal sealed class ConfigureOpenIdConnect(
 	: IConfigureNamedOptions<OpenIdConnectOptions>
 {
 	private const string SignInCompletePath = "/auth/complete/";
+	private const string AccessTokenParameter = "access_token";
 
 	public void Configure(string? name, OpenIdConnectOptions options)
 	{
@@ -31,8 +32,10 @@ internal sealed class ConfigureOpenIdConnect(
 		options.ResponseType = OpenIdConnectResponseType.Code;
 		options.UsePkce = true;
 		options.Scope.Add("email");
+		options.Scope.Add("https://graph.microsoft.com/User.ReadWrite");
 		options.MapInboundClaims = false;
 
+		options.Events.OnTokenValidated = OnTokenValidated;
 		options.Events.OnTicketReceived = OnTicketReceived;
 		options.Events.OnRemoteFailure = OnRemoteFailure;
 		options.Events.OnRedirectToIdentityProviderForSignOut = OnRedirectToSignOut;
@@ -40,10 +43,22 @@ internal sealed class ConfigureOpenIdConnect(
 
 	public void Configure(OpenIdConnectOptions options) => Configure(Options.DefaultName, options);
 
+	private static Task OnTokenValidated(TokenValidatedContext context)
+	{
+		// Parameters last for this request only, so the token is not stored in the session cookie.
+		context.Properties!.SetParameter(AccessTokenParameter, context.TokenEndpointResponse?.AccessToken);
+
+		return Task.CompletedTask;
+	}
+
 	private static async Task OnTicketReceived(TicketReceivedContext context)
 	{
 		var authHandler = context.HttpContext.RequestServices.GetRequiredService<AuthHandler>();
-		var result = await authHandler.SetUpAccount(context.Principal!, context.HttpContext.RequestAborted);
+		var accessToken = context.Properties!.GetParameter<string>(AccessTokenParameter);
+		var result = await authHandler.SetUpAccount(
+			context.Principal!,
+			accessToken,
+			context.HttpContext.RequestAborted);
 
 		if (result == AccountSetupResult.Failed)
 		{
