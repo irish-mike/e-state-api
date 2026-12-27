@@ -38,6 +38,14 @@ The API then redirects the browser to `/auth/complete/` with a `result` of `crea
 
 The local handler does not create accounts, so `Authentication:Development:IdentityId` must match a seeded user.
 
+## Account deletion
+
+`DELETE /api/user/me` permanently deletes the user, their buyer profile and their address, then deletes the matching Entra user through Microsoft Graph. It returns `204`, including when the account is already gone. The session cookie stays until the frontend submits the sign-out form.
+
+If the Entra user cannot be deleted, the API logs the Entra object ID and still returns `204`. Delete that user in the Entra admin center.
+
+The API calls Graph as itself, using the configured client ID and secret. This needs the `User.ReadWrite.All` application permission with admin consent, and an Azure subscription linked to the external tenant. Local development sessions have no Entra user, so the API skips this step.
+
 ## Account lookup
 
 Use the authenticated principal's `sub` claim to call `IUserReader.FindByIdentity`. Every signed-in session has a `sub`, because both login providers require one. The lookup matches the exact, case-sensitive value in `users.identity_id` and excludes soft-deleted users. Use the internal `users.id` for ownership and relationships.

@@ -47,4 +47,17 @@ public class UserHandler(IUserReader reader, IUserWriter writer, IUnitOfWork uni
 
 		return user;
 	}
+
+	public async Task<bool> Delete(string identityId, CancellationToken cancellationToken)
+	{
+		var user = await writer.FindByIdentity(identityId, cancellationToken);
+
+		if (user is null)
+			return false;
+
+		writer.Remove(user);
+		await unitOfWork.SaveChangesAsync(cancellationToken);
+
+		return true;
+	}
 }

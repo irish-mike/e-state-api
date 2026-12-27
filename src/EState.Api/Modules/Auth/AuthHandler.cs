@@ -40,6 +40,15 @@ internal sealed class AuthHandler(
 		}
 	}
 
+	public async Task DeleteAccount(ClaimsPrincipal principal, CancellationToken cancellationToken)
+	{
+		var identityId = principal.GetRequiredIdentityId();
+		if (!await handler.Delete(identityId, cancellationToken))
+			return;
+
+		await DeleteEntraUser(principal);
+	}
+
 	private async Task<bool> AccountExists(ClaimsPrincipal principal, CancellationToken cancellationToken)
 	{
 		var identityId = principal.GetRequiredIdentityId();
@@ -75,6 +84,27 @@ internal sealed class AuthHandler(
 		catch (Exception exception)
 		{
 			logger.LogWarning(exception, "Display name could not be set in Entra.");
+		}
+	}
+
+	private async Task DeleteEntraUser(ClaimsPrincipal principal)
+	{
+		var objectId = principal.FindFirstValue("oid");
+
+		// Development sessions have no Entra user.
+		if (objectId is null)
+			return;
+
+		try
+		{
+			var tenantId = principal.GetRequiredClaim("tid");
+
+			// The e-state account is already gone, so finish even if the browser disconnects.
+			await graphClient.DeleteUser(tenantId, objectId, CancellationToken.None);
+		}
+		catch (Exception exception)
+		{
+			logger.LogError(exception, "Entra user {EntraObjectId} could not be deleted.", objectId);
 		}
 	}
 }

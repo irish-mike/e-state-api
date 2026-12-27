@@ -15,6 +15,11 @@ public sealed class UserEndpoints : ApiEndpointGroup
 		group.MapGet("/me", GetCurrentUser)
 			.Produces<UserResponse>();
 
+		group.MapDelete("/me", DeleteCurrentUser)
+			.RequireAuthorization()
+			.RequireSameOrigin()
+			.Produces(StatusCodes.Status204NoContent);
+
 		group.MapPost("/verify", VerifyUser)
 			.RequireAuthorization()
 			.RequireSameOrigin()
@@ -31,6 +36,16 @@ public sealed class UserEndpoints : ApiEndpointGroup
 		var user = await handler.GetCurrentUser(identityId, cancellationToken);
 
 		return user.ToCurrentUserHttpResult();
+	}
+
+	private static async Task<IResult> DeleteCurrentUser(
+		ClaimsPrincipal principal,
+		AuthHandler handler,
+		CancellationToken cancellationToken)
+	{
+		await handler.DeleteAccount(principal, cancellationToken);
+
+		return Results.NoContent();
 	}
 
 	private static async Task<IResult> VerifyUser(

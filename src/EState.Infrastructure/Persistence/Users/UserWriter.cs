@@ -14,4 +14,15 @@ internal sealed class UserWriter(EStateDbContext db) : IUserWriter
 	{
 		db.Users.Add(user);
 	}
+
+	public void Remove(User user)
+	{
+		if (user.BuyerProfile is not null)
+			db.Remove(user.BuyerProfile);
+
+		db.Users.Remove(user);
+
+		if (user.Address is not null)
+			db.Addresses.Remove(user.Address);
+	}
 }
