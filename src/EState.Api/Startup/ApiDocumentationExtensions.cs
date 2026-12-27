@@ -1,7 +1,9 @@
 ﻿using System.Reflection;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
+using EState.Application.Common;
 using EState.Application.Modules.Listings;
+using EState.Application.Modules.Users;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 
@@ -47,6 +49,8 @@ internal static partial class ApiDocumentationExtensions
 			var type when type == typeof(CreateListingInput) => "ListingRequest",
 			var type when type == typeof(CreateListingInput.PropertyInput) => "PropertyRequest",
 			var type when type == typeof(CreateListingInput.AddressInput) => "AddressRequest",
+			var type when type == typeof(UpdateProfileInput) => "ProfileRequest",
+			var type when type == typeof(UpdateProfileInput.BuyerDetailsInput) => "BuyerDetailsRequest",
 			_ => OpenApiOptions.CreateDefaultSchemaReferenceId(typeInfo)
 		};
 	}

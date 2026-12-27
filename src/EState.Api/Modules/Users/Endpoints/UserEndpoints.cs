@@ -20,6 +20,13 @@ public sealed class UserEndpoints : ApiEndpointGroup
 			.RequireSameOrigin()
 			.Produces(StatusCodes.Status204NoContent);
 
+		group.MapPut("/me/profile", UpdateProfile)
+			.RequireAuthorization()
+			.RequireSameOrigin()
+			.Produces<UserResponse>()
+			.ProducesValidationProblem()
+			.ProducesProblem(StatusCodes.Status403Forbidden);
+
 		group.MapPost("/verify", VerifyUser)
 			.RequireAuthorization()
 			.RequireSameOrigin()
@@ -46,6 +53,18 @@ public sealed class UserEndpoints : ApiEndpointGroup
 		await handler.DeleteAccount(principal, cancellationToken);
 
 		return Results.NoContent();
+	}
+
+	private static async Task<IResult> UpdateProfile(
+		UpdateProfileInput request,
+		ClaimsPrincipal principal,
+		UserHandler handler,
+		CancellationToken cancellationToken)
+	{
+		var identityId = principal.GetRequiredIdentityId();
+		var user = await handler.UpdateProfile(identityId, request, cancellationToken);
+
+		return user.ToHttpResult();
 	}
 
 	private static async Task<IResult> VerifyUser(

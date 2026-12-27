@@ -1,7 +1,6 @@
 using System.ComponentModel.DataAnnotations;
-using EState.Application.Common;
 
-namespace EState.Application.Modules.Listings;
+namespace EState.Application.Common;
 
 [AttributeUsage(AttributeTargets.Property)]
 public abstract class EnumValueAttribute : ValidationAttribute

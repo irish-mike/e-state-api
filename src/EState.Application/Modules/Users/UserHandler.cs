@@ -1,4 +1,5 @@
 using EState.Application.Abstractions.Persistence;
+using EState.Application.Common;
 using EState.Domain.Modules.Users;
 
 namespace EState.Application.Modules.Users;
@@ -33,6 +34,29 @@ public class UserHandler(IUserReader reader, IUserWriter writer, IUnitOfWork uni
 		await unitOfWork.SaveChangesAsync(cancellationToken);
 
 		return new RegisterUserResult(RegisterUserStatus.Registered, user);
+	}
+
+	public async Task<User?> UpdateProfile(
+		string identityId,
+		UpdateProfileInput input,
+		CancellationToken cancellationToken)
+	{
+		var user = await writer.FindByIdentity(identityId, cancellationToken);
+
+		if (user is null)
+			return null;
+
+		user.FirstName = input.FirstName;
+		user.LastName = input.LastName;
+		user.PhoneNumber = input.PhoneNumber;
+
+		user.BuyerProfile ??= new BuyerProfile();
+		user.BuyerProfile.BuyerType = EnumUtils.ToNullableEnum<BuyerType>(input.BuyerDetails.BuyerType);
+		user.BuyerProfile.BuyingPosition = EnumUtils.ToNullableEnum<BuyingPosition>(input.BuyerDetails.BuyingPosition);
+
+		await unitOfWork.SaveChangesAsync(cancellationToken);
+
+		return user;
 	}
 
 	public async Task<User?> Verify(string identityId, CancellationToken cancellationToken)

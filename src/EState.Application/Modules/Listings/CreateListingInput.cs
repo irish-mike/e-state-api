@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using EState.Application.Common;
 using EState.Domain.Modules.Properties;
 
 namespace EState.Application.Modules.Listings;
