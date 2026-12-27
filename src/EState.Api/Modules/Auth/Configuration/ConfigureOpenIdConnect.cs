@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
@@ -34,6 +35,7 @@ internal sealed class ConfigureOpenIdConnect(
 
 		options.Events.OnTicketReceived = OnTicketReceived;
 		options.Events.OnRemoteFailure = OnRemoteFailure;
+		options.Events.OnRedirectToIdentityProviderForSignOut = OnRedirectToSignOut;
 	}
 
 	public void Configure(OpenIdConnectOptions options) => Configure(Options.DefaultName, options);
@@ -65,6 +67,17 @@ internal sealed class ConfigureOpenIdConnect(
 
 		context.Response.Redirect($"{SignInCompletePath}?result=failed");
 		context.HandleResponse();
+
+		return Task.CompletedTask;
+	}
+
+	private static Task OnRedirectToSignOut(RedirectContext context)
+	{
+		var loginHint = context.HttpContext.User.FindFirstValue("login_hint");
+
+		// Entra asks which account to sign out of unless it receives this hint.
+		if (loginHint is not null)
+			context.ProtocolMessage.SetParameter("logout_hint", loginHint);
 
 		return Task.CompletedTask;
 	}

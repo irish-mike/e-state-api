@@ -24,6 +24,8 @@ Use the selectors in the [Entra CSS reference](https://learn.microsoft.com/en-us
 
 The browser submits a form to `POST /api/auth/logout` from the frontend's own origin. Requests without `Sec-Fetch-Site: same-origin` receive `403`. The API clears the session cookie and signs out of the login provider. With `OpenIdConnect`, the browser visits the provider's sign-out page and returns through `/api/auth/signout-callback`. Both providers then redirect the browser to `/`.
 
+The API sends the `login_hint` claim to Entra as `logout_hint`. Without it, Entra asks which account to sign out of. Add `login_hint` as an optional ID token claim in the app registration.
+
 ## Account creation
 
 When a user returns from the identity provider, `AuthHandler.SetUpAccount` looks up the `sub` claim. If no account exists, it creates one from the `sub`, `email`, `given_name` and `family_name` claims. If the account cannot be created, the API logs the reason and does not sign the user in. Errors returned by the identity provider are handled the same way.
