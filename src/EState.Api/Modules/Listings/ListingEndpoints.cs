@@ -1,12 +1,15 @@
-﻿using EState.Api.Modules.Listings.Responses;
+﻿using System.Security.Claims;
+using EState.Api.Modules.Auth;
+using EState.Api.Modules.Listings.Responses;
+using EState.Api.Modules.Users.Responses;
 using EState.Api.Shared.Endpoints;
 using EState.Application.Modules.Listings;
+using EState.Application.Modules.Users;
 
 namespace EState.Api.Modules.Listings;
 
 public sealed class ListingEndpoints : ApiEndpointGroup
 {
-	private static readonly Guid DevelopmentSellerId = new("20000000-0000-4000-8000-000000000003");
 	protected override string RoutePrefix => "listing";
 
 	protected override void MapRoutes(RouteGroupBuilder group)
@@ -16,8 +19,11 @@ public sealed class ListingEndpoints : ApiEndpointGroup
 			.Produces(StatusCodes.Status404NotFound);
 
 		group.MapPost("", CreateListing)
+			.RequireAuthorization()
+			.RequireSameOrigin()
 			.Produces<ListingResponse>(StatusCodes.Status201Created)
-			.ProducesValidationProblem();
+			.ProducesValidationProblem()
+			.ProducesProblem(StatusCodes.Status403Forbidden);
 	}
 
 	private static async Task<IResult> GetListing(Guid id, IListingReader reader)
@@ -32,13 +38,18 @@ public sealed class ListingEndpoints : ApiEndpointGroup
 
 	private static async Task<IResult> CreateListing(
 		CreateListingInput request,
-		ListingHandler handler,
+		ClaimsPrincipal principal,
+		UserHandler userHandler,
+		ListingHandler listingHandler,
 		CancellationToken cancellationToken)
 	{
-		var listing = await handler.CreateListing(
-			DevelopmentSellerId,
-			request,
-			cancellationToken);
+		var identityId = principal.GetRequiredIdentityId();
+		var seller = await userHandler.GetCurrentUser(identityId, cancellationToken);
+
+		if (seller is null)
+			return seller.ToHttpResult();
+
+		var listing = await listingHandler.CreateListing(seller.Id, request, cancellationToken);
 
 		return Results.Created($"/api/listing/{listing.Id}", listing.ToResponse());
 	}
