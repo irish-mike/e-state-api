@@ -11,6 +11,7 @@ Use [code standards](code-standards.md) for concrete coding conventions, [backen
 Every line, dependency, and abstraction has a cost to understand, maintain, and verify. Prefer the simplest solution that fully satisfies the current requirements.
 
 - Solve the actual problem, not hypothetical future requirements.
+- **Design for predictable reuse.** When a pattern is likely to recur, design the common behavior for reuse from the outset. Keep it simple and easy to extend.
 - Avoid speculative abstractions, configuration, flexibility, and unnecessary dependencies.
 - Do not invent edge cases or add defensive code for scenarios that cannot realistically occur under the current contracts.
 - Handle genuine failure cases, particularly at external boundaries involving untrusted input, security, or unreliable dependencies.
