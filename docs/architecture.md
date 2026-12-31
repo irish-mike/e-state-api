@@ -936,7 +936,7 @@ Use:
 ### Resource paths
 
 - Use singular resource names for individual entity operations, including creation, retrieval, modification, and lifecycle actions. E.g., `GET /api/listing/{id}`, `POST /api/listing`.
-- Use plural resource names for collection operations, including searching, filtering, aggregation, and bulk operations. E.g., `GET /api/listings`, `GET /api/listings/?county=dublin&bedrooms=3`.
+- Use plural resource names for collection operations, including searching, filtering, aggregation, and bulk operations. E.g., `GET /api/listings`, `GET /api/listings?location=dublin&bedrooms=3`.
 - Apply the same convention to nested resources. E.g., `/api/listing/{id}/offers` for multiple offers and `/api/listing/{id}/offer/{offerId}` for an individual offer.
 - Separate individual and collection operations into endpoint classes where appropriate, such as `ListingEndpoints` and `ListingsEndpoints`, to maintain clear responsibilities as the API grows.
 

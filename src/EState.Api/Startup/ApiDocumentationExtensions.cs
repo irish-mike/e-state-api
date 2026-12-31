@@ -1,9 +1,9 @@
-﻿using System.Reflection;
-using System.Text.Json.Nodes;
+﻿using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
 using EState.Application.Common;
 using EState.Application.Modules.Listings;
 using EState.Application.Modules.Users;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 
@@ -60,13 +60,7 @@ internal static partial class ApiDocumentationExtensions
 		OpenApiSchemaTransformerContext context,
 		CancellationToken cancellationToken)
 	{
-		if (schema.Type?.HasFlag(JsonSchemaType.String) != true)
-		{
-			return Task.CompletedTask;
-		}
-
-		var property = context.JsonPropertyInfo?.AttributeProvider as PropertyInfo;
-		var enumValues = property?.GetCustomAttribute<EnumValueAttribute>();
+		var enumValues = GetEnumValues(context);
 
 		if (enumValues is null)
 		{
@@ -74,6 +68,13 @@ internal static partial class ApiDocumentationExtensions
 		}
 
 		List<JsonNode> allowedValues = [.. enumValues.Names.Select(name => JsonValue.Create(name))];
+
+		if (schema.Items is OpenApiSchema itemSchema)
+		{
+			itemSchema.Enum = allowedValues;
+			return Task.CompletedTask;
+		}
+
 		if (schema.Type?.HasFlag(JsonSchemaType.Null) == true)
 		{
 			schema.AnyOf =
@@ -87,6 +88,16 @@ internal static partial class ApiDocumentationExtensions
 
 		schema.Enum = allowedValues;
 		return Task.CompletedTask;
+	}
+
+	private static EnumValueAttribute? GetEnumValues(OpenApiSchemaTransformerContext context)
+	{
+		var parameter = context.ParameterDescription?.ParameterDescriptor as IParameterInfoParameterDescriptor;
+		var attributes = context.JsonPropertyInfo?.AttributeProvider ?? parameter?.ParameterInfo;
+
+		return attributes?.GetCustomAttributes(typeof(EnumValueAttribute), inherit: true)
+			.Cast<EnumValueAttribute>()
+			.SingleOrDefault();
 	}
 
 	private static void LogDocumentationUrls(WebApplication app)

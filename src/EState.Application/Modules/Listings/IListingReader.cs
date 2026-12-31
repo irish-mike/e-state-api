@@ -7,5 +7,5 @@ public interface IListingReader
 	/// <summary>Returns the listing with its property, address and seller, or null if no listing matches.</summary>
 	Task<Listing?> FindById(Guid id);
 
-	Task<List<Listing>> GetAll(CancellationToken cancellationToken);
+	Task<List<Listing>> Search(ListingFilters filters, ListingSort sort, CancellationToken cancellationToken);
 }
