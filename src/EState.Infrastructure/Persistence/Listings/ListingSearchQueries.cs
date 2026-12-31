@@ -40,13 +40,15 @@ internal static class ListingSearchQueries
 
 	public static IQueryable<Listing> ApplySort(this IQueryable<Listing> listings, ListingSort sort)
 	{
-		return sort switch
+		var sorted = sort switch
 		{
 			ListingSort.Oldest => listings.OrderBy(listing => listing.CreatedAt),
 			ListingSort.PriceLow => listings.OrderBy(listing => listing.AskingPriceEuro),
 			ListingSort.PriceHigh => listings.OrderByDescending(listing => listing.AskingPriceEuro),
 			_ => listings.OrderByDescending(listing => listing.CreatedAt)
 		};
+
+		return sorted.ThenBy(listing => listing.Id);
 	}
 
 	private static IQueryable<Listing> MatchingQuery(this IQueryable<Listing> listings, string query)

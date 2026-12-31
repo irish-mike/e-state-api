@@ -1,5 +1,7 @@
-﻿using EState.Application.Modules.Listings;
+﻿using EState.Application.Common;
+using EState.Application.Modules.Listings;
 using EState.Domain.Modules.Listings;
+using EState.Infrastructure.Persistence.Shared;
 using Microsoft.EntityFrameworkCore;
 
 namespace EState.Infrastructure.Persistence.Listings;
@@ -16,9 +18,10 @@ internal sealed class ListingReader(EStateDbContext db) : IListingReader
 			.SingleOrDefaultAsync(listing => listing.Id == id);
 	}
 
-	public Task<List<Listing>> Search(
+	public Task<Page<Listing>> Search(
 		ListingFilters filters,
 		ListingSort sort,
+		Pagination pagination,
 		CancellationToken cancellationToken)
 	{
 		return db.Listings
@@ -28,6 +31,6 @@ internal sealed class ListingReader(EStateDbContext db) : IListingReader
 			.Include(listing => listing.Property)
 			.ThenInclude(property => property.Address)
 			.Include(listing => listing.Seller)
-			.ToListAsync(cancellationToken);
+			.ToPage(pagination, cancellationToken);
 	}
 }

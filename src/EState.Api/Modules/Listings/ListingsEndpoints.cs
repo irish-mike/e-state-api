@@ -3,6 +3,7 @@ using EState.Api.Modules.Auth;
 using EState.Api.Modules.Listings.Requests;
 using EState.Api.Modules.Listings.Responses;
 using EState.Api.Shared.Endpoints;
+using EState.Api.Shared.Requests;
 using EState.Api.Shared.Responses;
 using EState.Application.Modules.Listings;
 
@@ -20,15 +21,21 @@ public sealed class ListingsEndpoints : ApiEndpointGroup
 	}
 
 	private static async Task<IResult> GetListings(
-		[AsParameters] ListingSearchRequest request,
+		[AsParameters] ListingSearchRequest search,
+		[AsParameters] PaginationRequest pagination,
 		ClaimsPrincipal principal,
 		IListingReader reader,
 		CancellationToken cancellationToken)
 	{
-		var listings = await reader.Search(request.ToFilters(), request.ToSort(), cancellationToken);
-		var isSignedIn = principal.IsSignedIn();
-		var results = listings.Select(listing => listing.ToResponse(isSignedIn ? listing.Seller : null)).ToList();
+		var page = await reader.Search(
+			search.ToFilters(),
+			search.ToSort(),
+			pagination.ToPagination(),
+			cancellationToken);
 
-		return Results.Ok(new PaginatedResponse<ListingResponse>(results.Count, Next: null, results));
+		var isSignedIn = principal.IsSignedIn();
+		var results = page.Items.Select(listing => listing.ToResponse(isSignedIn ? listing.Seller : null)).ToList();
+
+		return Results.Ok(new PaginatedResponse<ListingResponse>(page.TotalCount, results));
 	}
 }
