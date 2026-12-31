@@ -1,12 +1,13 @@
 using EState.Api.Modules.Addresses.Responses;
 using EState.Api.Modules.Properties.Responses;
 using EState.Domain.Modules.Listings;
+using EState.Domain.Modules.Users;
 
 namespace EState.Api.Modules.Listings.Responses;
 
 public sealed record ListingResponse(
 	Guid Id,
-	Guid SellerId,
+	SellerResponse? Seller,
 	int? AskingPrice,
 	int? HighestOffer,
 	ListingStatus Status,
@@ -16,7 +17,7 @@ public sealed record ListingResponse(
 
 internal static class ListingResponseMapping
 {
-	public static ListingResponse ToResponse(this Listing listing)
+	public static ListingResponse ToResponse(this Listing listing, User? seller)
 	{
 		var property = listing.Property;
 
@@ -33,7 +34,7 @@ internal static class ListingResponseMapping
 
 		return new ListingResponse(
 			listing.Id,
-			listing.SellerId,
+			seller?.ToSellerResponse(),
 			listing.AskingPrice,
 			HighestOffer: null,
 			listing.Status,

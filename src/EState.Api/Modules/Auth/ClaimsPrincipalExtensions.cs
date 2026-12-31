@@ -5,9 +5,14 @@ namespace EState.Api.Modules.Auth;
 
 internal static class ClaimsPrincipalExtensions
 {
+	public static bool IsSignedIn(this ClaimsPrincipal principal)
+	{
+		return principal.Identity?.IsAuthenticated == true;
+	}
+
 	public static string? GetCurrentIdentityId(this ClaimsPrincipal principal)
 	{
-		return principal.Identity?.IsAuthenticated == true ? principal.GetRequiredIdentityId() : null;
+		return principal.IsSignedIn() ? principal.GetRequiredIdentityId() : null;
 	}
 
 	public static string GetRequiredIdentityId(this ClaimsPrincipal principal)

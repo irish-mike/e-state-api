@@ -12,6 +12,7 @@ internal sealed class ListingReader(EStateDbContext db) : IListingReader
 			.AsNoTracking()
 			.Include(listing => listing.Property)
 			.ThenInclude(property => property.Address)
+			.Include(listing => listing.Seller)
 			.SingleOrDefaultAsync(listing => listing.Id == id);
 	}
 
@@ -21,6 +22,7 @@ internal sealed class ListingReader(EStateDbContext db) : IListingReader
 			.AsNoTracking()
 			.Include(listing => listing.Property)
 			.ThenInclude(property => property.Address)
+			.Include(listing => listing.Seller)
 			.ToListAsync(cancellationToken);
 	}
 }

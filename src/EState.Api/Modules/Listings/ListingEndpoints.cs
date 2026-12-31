@@ -26,14 +26,16 @@ public sealed class ListingEndpoints : ApiEndpointGroup
 			.ProducesProblem(StatusCodes.Status403Forbidden);
 	}
 
-	private static async Task<IResult> GetListing(Guid id, IListingReader reader)
+	private static async Task<IResult> GetListing(Guid id, ClaimsPrincipal principal, IListingReader reader)
 	{
 		var listing = await reader.FindById(id);
 
 		if (listing is null)
 			return Results.NotFound();
 
-		return Results.Ok(listing.ToResponse());
+		var seller = principal.IsSignedIn() ? listing.Seller : null;
+
+		return Results.Ok(listing.ToResponse(seller));
 	}
 
 	private static async Task<IResult> CreateListing(
@@ -51,6 +53,6 @@ public sealed class ListingEndpoints : ApiEndpointGroup
 
 		var listing = await listingHandler.CreateListing(seller.Id, request, cancellationToken);
 
-		return Results.Created($"/api/listing/{listing.Id}", listing.ToResponse());
+		return Results.Created($"/api/listing/{listing.Id}", listing.ToResponse(seller));
 	}
 }
