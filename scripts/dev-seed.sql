@@ -7,12 +7,13 @@ VALUES
     ('10000000-0000-4000-8000-000000000003', '8 Oak Avenue', NULL, 'Navan', 'Meath', 'C15 A103'),
     ('10000000-0000-4000-8000-000000000004', '12 Maple Drive', NULL, 'Clonee', 'Dublin', 'D15 A104'),
     ('10000000-0000-4000-8000-000000000005', '5 Willow Park', 'Johnstown', 'Navan', 'Meath', 'C15 A105'),
-    ('10000000-0000-4000-8000-000000000006', '21 Riverbank Road', NULL, 'Trim', 'Meath', 'C15 A106')
+    ('10000000-0000-4000-8000-000000000006', '21 Riverbank Road', NULL, 'Trim', 'Meath', 'C15 A106'),
+    ('10000000-0000-4000-8000-000000000007', '14 Meadow View', NULL, 'Trim', 'Meath', 'C15 A107')
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO users (id, identity_id, first_name, last_name, email, phone_number, address_id, is_verified)
 VALUES
-    ('20000000-0000-4000-8000-000000000001', 'michael-grinnell', 'Michael', 'Grinnell', 'michael.grinnell@example.com', '+353 1 555 0101', '10000000-0000-4000-8000-000000000003', true),
+    ('20000000-0000-4000-8000-000000000001', :'michael_identity_id', 'Michael', 'Grinnell', 'michael.grinnell@example.com', '+353 1 555 0101', '10000000-0000-4000-8000-000000000003', true),
     ('20000000-0000-4000-8000-000000000002', 'aoife-byrne', 'Aoife', 'Byrne', 'aoife.byrne@example.com', '+353 1 555 0102', '10000000-0000-4000-8000-000000000004', false),
     ('20000000-0000-4000-8000-000000000003', 'patrick-and-cara', 'Patrick', 'and Cara', 'patrick.cara@example.com', '+353 1 555 0103', '10000000-0000-4000-8000-000000000001', true),
     ('20000000-0000-4000-8000-000000000004', 'ciaran-murphy', 'Ciarán', 'Murphy', 'ciaran.murphy@example.com', '+353 1 555 0104', '10000000-0000-4000-8000-000000000005', true),
@@ -41,6 +42,11 @@ VALUES
         'semi_detached', 4, 3, 2018, 'A3', 125,
         'A bright and well-maintained semi-detached home in Johnstown, Navan. Modern kitchen, generous living space, four bedrooms, and a rear garden. Close to schools, shops, and local services.',
         CURRENT_TIMESTAMP - INTERVAL '26 days', CURRENT_TIMESTAMP - INTERVAL '2 days'
+    ),
+    (
+        '30000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000007',
+        'terraced', 3, 1, NULL, NULL, NULL, NULL,
+        CURRENT_TIMESTAMP - INTERVAL '1 day', CURRENT_TIMESTAMP - INTERVAL '1 day'
     )
 ON CONFLICT (id) DO NOTHING;
 
@@ -55,5 +61,10 @@ VALUES
         '40000000-0000-4000-8000-000000000002', '30000000-0000-4000-8000-000000000002',
         '20000000-0000-4000-8000-000000000001', 425000, 'listed',
         CURRENT_TIMESTAMP - INTERVAL '21 days', CURRENT_TIMESTAMP - INTERVAL '2 days'
+    ),
+    (
+        '40000000-0000-4000-8000-000000000003', '30000000-0000-4000-8000-000000000003',
+        '20000000-0000-4000-8000-000000000001', 295000, 'draft',
+        CURRENT_TIMESTAMP - INTERVAL '1 day', CURRENT_TIMESTAMP - INTERVAL '1 day'
     )
 ON CONFLICT (id) DO NOTHING;

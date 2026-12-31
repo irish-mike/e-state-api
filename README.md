@@ -52,6 +52,8 @@ To sign in as another seeded user, set the environment variable `Authentication_
 
 `OpenIdConnect` is the default outside development. To use Entra locally, set `Authentication:Provider` to `OpenIdConnect` in .NET user secrets. Configure `Authority`, `ClientId` and `ClientSecret` under `Authentication:IdentityProvider`. Keep credentials out of tracked settings files.
 
+To sign in through Entra as the seeded user Michael Grinnell, set `MICHAEL_IDENTITY_ID` to your Entra `sub` claim in an untracked `.env` file at the repository root, then run `make db-reset` and `make db-seed`. Without it, Michael keeps the identity `michael-grinnell`.
+
 ### Explore the API
 
 With the API running, open [Swagger UI](http://localhost:5165/swagger) to browse the endpoints, view request and response details, and send requests with **Try it out**. The [OpenAPI JSON](http://localhost:5165/openapi/v1.json) is also available. Both are enabled in the Development environment.
