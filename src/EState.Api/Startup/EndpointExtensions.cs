@@ -22,6 +22,7 @@ internal static class EndpointExtensions
 			new AuthEndpoints(),
 			new HealthEndpointsGroup(),
 			new ListingEndpoints(),
+			new ListingsEndpoints(),
 			new UserEndpoints(),
 			new UsersEndpoints(),
 		];

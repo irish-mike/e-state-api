@@ -14,4 +14,13 @@ internal sealed class ListingReader(EStateDbContext db) : IListingReader
 			.ThenInclude(property => property.Address)
 			.SingleOrDefaultAsync(listing => listing.Id == id);
 	}
+
+	public Task<List<Listing>> GetAll(CancellationToken cancellationToken)
+	{
+		return db.Listings
+			.AsNoTracking()
+			.Include(listing => listing.Property)
+			.ThenInclude(property => property.Address)
+			.ToListAsync(cancellationToken);
+	}
 }
