@@ -1,6 +1,6 @@
 # e-state API
 
-The backend for **e-state**, an Irish property sales platform. It currently serves individual property listings and provides API and database health checks.
+The backend for **e-state**, an Irish property sales platform.
 
 ## Prerequisites
 
@@ -62,7 +62,7 @@ To try `GET /api/listing/{id}`, use the seeded apartment listing ID `40000000-00
 
 Import the [Postman collection](tools/postman/e-state-api.postman_collection.json) to send requests to the local API. The collection defaults to `http://localhost:5165` and uses the seeded apartment for `listingId`.
 
-The **Create listing** request uses a seeded seller. Run `make db-seed` before trying it. A successful request creates a draft and returns `201 Created` with the full listing in the response body and a `Location` header pointing to it.
+The **Create listing** request requires sign-in. A successful request creates a draft for the signed-in user and returns `201 Created` with the full listing in the response body and a `Location` header pointing to it.
 
 ## Formatting and linting
 

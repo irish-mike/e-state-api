@@ -5,7 +5,7 @@
 
 ## 1. Purpose
 
-e-state is an Irish property sales platform that combines property listings with a lightweight transaction workspace. The backend will support real buyers, sellers, and professionals, so important workflows, permissions, audit history, and document access must be enforced by the backend.
+e-state is an Irish property sales platform that combines property listings with a lightweight transaction workspace. The backend supports buyers, sellers, and professionals, so important workflows, permissions, audit history, and document access must be enforced by the backend.
 
 This document describes the intended architecture and boundaries. Follow established boundaries when adding functionality. Introduce components and infrastructure, implement planned features, or restructure existing code only when the current task requires it.
 
@@ -19,13 +19,13 @@ This document describes the intended architecture and boundaries. Follow establi
 
 ## 2. Architecture summary
 
-The backend will be:
+The backend is:
 
 > An explicit vertical-slice modular monolith with pragmatic Clean Architecture boundaries, a behavioral domain model, and lightweight CQRS.
 
 In practical terms:
 
-| Concern | Decision |
+| Concern | Approach |
 | --- | --- |
 | Deployment | One ASP.NET Core modular monolith |
 | Database | One PostgreSQL database |
@@ -36,7 +36,7 @@ In practical terms:
 | Request handling | ASP.NET Core Minimal APIs grouped by resource or business module; explicit calls to application operations |
 | Background work | PostgreSQL outbox processed by `BackgroundService` |
 | Files | Private S3-compatible object storage |
-| API | REST using Minimal APIs and OpenAPI; no URL version prefix initially |
+| API | REST using Minimal APIs and OpenAPI; no URL version prefix |
 
 The architecture deliberately avoids:
 
@@ -86,44 +86,31 @@ The frontend must not reproduce backend permission, document-matching, or workfl
 
 ## 4. Repository and solution structure
 
-The backend repository should begin with the following structure:
+The solution has one project per layer, with code grouped by business module inside each:
 
 ```text
 e-state-api/
-  EState.sln
-
   src/
     EState.Api/
-      Program.cs
-      Auth/
-      Shared/
-        Endpoints/
-          ApiEndpointGroup.cs
       Modules/
+      Shared/
+      Startup/
 
     EState.Application/
       Abstractions/
+      Common/
       Modules/
 
     EState.Domain/
+      Common/
       Modules/
 
     EState.Infrastructure/
-      Auth/
       Persistence/
-      Storage/
-      Outbox/
-      Notifications/
+      Shared/
 
   tests/
-    EState.Domain.Tests/
-    EState.IntegrationTests/
-
-  db/
-    seeds/
-    dev/
-
-  docker-compose.yml
+  scripts/
 ```
 
 Each `.csproj` is a separate .NET build unit and produces its own assembly. Publishing `EState.Api` includes its referenced assemblies, so the result remains one deployable application rather than several services.
@@ -151,7 +138,7 @@ Project references enforce dependency direction between e-state projects. Keep i
 
 ## 5. Business modules
 
-Initial modules will likely include:
+Modules follow business capabilities, such as:
 
 ```text
 Identity
@@ -167,7 +154,7 @@ Activity
 Audit
 ```
 
-Modules are initially organizational boundaries, not separate services or databases. Important application workflows may coordinate several modules directly when they must complete in one transaction.
+Modules are organizational boundaries, not separate services or databases. Important application workflows may coordinate several modules directly when they must complete in one transaction.
 
 For example, `AcceptOffer` may use domain objects and repositories owned by Offers, Listings, and Sales. Interfaces or asynchronous events should not be introduced merely to disguise that real business dependency.
 
@@ -177,7 +164,7 @@ A vertical slice represents one complete user action or query. Colocate applicat
 
 Keep application operations organized by use case. At the API boundary, group related routes by individual resource or collection responsibility.
 
-For listings, the GET endpoint calls the reader directly. The creation handler stages the listing through the writer and commits through the unit of work.
+A simple read endpoint calls the reader directly. A write goes through a handler, which stages changes through the writer and commits through the unit of work.
 
 ```text
 EState.Application/
@@ -189,7 +176,7 @@ EState.Application/
       IListingWriter.cs
 ```
 
-The API module can contain both endpoint groups when it has individual and collection operations:
+An API module can contain both endpoint groups when it has individual and collection operations:
 
 ```text
 EState.Api/
@@ -198,9 +185,9 @@ EState.Api/
       ApiEndpointGroup.cs
   Modules/
     Listings/
-      Endpoints/
-        ListingEndpoints.cs
-        ListingsEndpoints.cs
+      ListingEndpoints.cs
+      ListingsEndpoints.cs
+      Requests/
       Responses/
         ListingResponse.cs
 ```
@@ -293,7 +280,7 @@ An endpoint is an individual HTTP operation (for example, `POST /api/listing`). 
 
 Use a singular resource name for a class that groups individual operations, such as `ListingEndpoints`. Use a plural resource name for a class that groups collection operations, such as `ListingsEndpoints`. Introduce each class when its routes are needed. See [resource paths](#resource-paths) for the corresponding URL convention.
 
-Use the shared endpoint-group base class to map a resource or module's routes. `ApiEndpointGroup` is the preferred name for this abstraction; the existing `ApiEndpoint` name represents the same role. The existing `GroupName` property has the same purpose as the proposed `RoutePrefix`. Do not rename either solely as part of unrelated work.
+Use the shared `ApiEndpointGroup` base class to map a resource or module's routes.
 
 ```csharp
 namespace EState.Api.Shared.Endpoints;
@@ -512,7 +499,7 @@ POST /api/listing
 
 ## 11. Get listing example
 
-In this example, the endpoint calls the application read contract directly. Infrastructure owns the database projection. To illustrate resource-level authorization, this example assumes a seller-facing lookup that returns only listings owned by the authenticated caller. This is not a product decision about public listing visibility; public and participant-facing queries must use their actual access rules.
+In this example, the endpoint calls the application read contract directly. Infrastructure owns the database projection. To illustrate resource-level authorization, the lookup returns only listings owned by the authenticated caller. Every query must apply the access rules of its own use case.
 
 ### Result
 
@@ -635,7 +622,7 @@ Register the endpoint group at startup, for example:
 new ListingEndpoints().MapEndpoints(app);
 ```
 
-This illustrates explicit registration for a stateless group, not a requirement to replace an established group-registration mechanism. Register the application dependencies with DI before building the app. The examples omit unrelated startup configuration.
+Register the application dependencies with DI before building the app. The examples omit unrelated startup configuration.
 
 Runtime flow:
 
@@ -650,11 +637,11 @@ GET /api/listing/{id}
 
 ## 12. EF Core mapping and migrations
 
-Domain entities should not contain EF Core attributes. Infrastructure defines their PostgreSQL mapping. [EntityConfiguration](../src/EState.Infrastructure/Persistence/Shared/EntityConfiguration.cs) applies the primary key and timestamps before calling `ConfigureEntity`. Each mapping supplies `PrimaryKeyName` and overrides `ConfigureEntity` for table-specific columns, indexes, and relationships. See [ListingConfiguration](../src/EState.Infrastructure/Persistence/Listings/ListingConfiguration.cs).
+Domain entities should not contain EF Core attributes. Infrastructure defines their PostgreSQL mapping. [EntityConfiguration](../src/EState.Infrastructure/Persistence/Shared/EntityConfiguration.cs) applies the primary key and timestamps before calling `ConfigureEntity`. Each mapping supplies `PrimaryKeyName` and overrides `ConfigureEntity` for table-specific columns, indexes, and relationships.
 
-During early development, database rows are disposable. Use `make db-reset` (`scripts/db-reset.sh`) to recreate the disposable local schema from the current EF model; no migrations are tracked during this phase. Never use a destructive reset against a shared environment or data that must be preserved.
+While all data is disposable, recreate the local schema from the current EF model with `make db-reset` instead of adding migrations. Never use a destructive reset against a shared environment or data that must be preserved.
 
-Once data must be preserved, introduce an initial migration against a fresh database. The schema workflow then becomes:
+Once data must be preserved, change the schema through migrations, starting with an initial migration against a fresh database:
 
 ```text
 Change domain entity or EF configuration
@@ -718,12 +705,9 @@ public interface IUnitOfWork
 
 internal sealed class EStateDbContext(
     DbContextOptions<EStateDbContext> options)
-    : DbContext(options), IUnitOfWork, IDatabaseConnectivity
+    : DbContext(options), IUnitOfWork
 {
     public DbSet<Listing> Listings => Set<Listing>();
-
-    Task<bool> IDatabaseConnectivity.CanConnectAsync(CancellationToken cancellationToken) =>
-        Database.CanConnectAsync(cancellationToken);
 }
 ```
 
@@ -745,7 +729,7 @@ public sealed class ListingHandler(
 }
 ```
 
-Infrastructure keeps the context, reader and writer internal. Its public `AddInfrastructure` method registers implementations with ASP.NET's service container. The database health endpoint uses `IDatabaseConnectivity` to check connectivity through the same scoped context.
+Keep contexts, readers and writers internal to Infrastructure. Register them with ASP.NET's service container in its public `AddInfrastructure` method.
 
 ```csharp
 public static class DependencyInjection
@@ -766,10 +750,6 @@ public static class DependencyInjection
         services.AddScoped<IListingReader, ListingReader>();
 
         services.AddScoped<IUnitOfWork>(services =>
-            services.GetRequiredService<EStateDbContext>()
-        );
-
-        services.AddScoped<IDatabaseConnectivity>(services =>
             services.GetRequiredService<EStateDbContext>()
         );
 
@@ -868,7 +848,7 @@ outbox_messages
 
 A `BackgroundService` polls and processes these messages with idempotency, retries, and failure logging. Assume delivery may be attempted more than once. Where supported, use a stable idempotency key for external delivery; coordinate message claims when multiple workers can run concurrently. Create a DI scope for each processing batch or message as appropriate, and propagate cancellation.
 
-Initially, the worker may run inside `EState.Api`. A separate `EState.Worker` executable should be added only if scaling or deployment requirements justify it.
+Run the worker inside `EState.Api`. Add a separate `EState.Worker` executable only if scaling or deployment requirements justify it.
 
 ## 18. Documents
 
@@ -921,7 +901,7 @@ One action may create records in several of these systems, but they should not b
 
 ## 20. API conventions
 
-Start without a URL version prefix. Add formal API versioning when independently released clients cannot be upgraded with the backend.
+Do not use a URL version prefix. Add formal API versioning only when independently released clients cannot be upgraded with the backend.
 
 Use:
 
@@ -947,7 +927,7 @@ Declare required client inputs with non-nullable `required` properties and ensur
 
 Use data annotations on the shared input or dedicated API request model for field-level rules. Ensure Minimal API validation is registered and active for the project's target framework (for example, `AddValidation()` on .NET 10 when using its [built-in validation](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/validation?view=aspnetcore-10.0)). Use application validation for use-case-specific rules and domain methods for invariants. Do not create a dedicated validator merely to duplicate request-model validation. Preserve the API's `400 Bad Request` validation contract, including errors keyed by C# property paths such as `Property.Address.Line1`.
 
-Listing requests and responses use lowercase snake case for enum values such as `semi_detached`. BER ratings are the exception and use their official names, such as `B2` and `Exempt`. OpenAPI lists the accepted enum values. Asking price in euros and floor area in square metres are optional, non-negative 32-bit integers. Both fields accept null.
+Use lowercase snake case for enum values, such as `semi_detached`, unless the values have official names, as BER ratings do. List the accepted values in OpenAPI.
 
 ### Authorization
 

@@ -65,7 +65,7 @@ Rules for writing readable, maintainable C# backend code.
 - Extract repeated logic when doing so gives the behavior a clear owner.
 - Avoid storing information that can be derived easily from existing state.
 - Review unused code before removing it. Preserve intentional work in progress and avoid unrelated cleanup.
-- Do not introduce backward-compatibility layers for previous API contracts or database schemas during the current development phase unless requested.
+- Do not introduce backward-compatibility layers for previous API contracts or database schemas unless requested.
 
 ## Async and cancellation
 

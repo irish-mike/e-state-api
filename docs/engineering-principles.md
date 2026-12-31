@@ -83,7 +83,7 @@ When several approaches satisfy the requirement, prefer the one that is easier t
 
 - Avoid premature commitments to unnecessary complexity or dependencies.
 - Keep decisions local when they do not need to affect the wider application.
-- Record the reasoning behind consequential decisions when it will help future maintainers.
+- Record the reasoning behind consequential decisions in the commit message.
 - Do not introduce abstractions solely to make every decision theoretically reversible.
 
 A straightforward implementation is often easier to change than a flexible framework designed for hypothetical requirements.
