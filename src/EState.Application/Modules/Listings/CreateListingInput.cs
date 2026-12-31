@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using EState.Application.Common;
 using EState.Domain.Modules.Properties;
 
@@ -25,7 +26,7 @@ public sealed record CreateListingInput
 		[Range(1, 2100)]
 		public short? YearBuilt { get; init; }
 
-		[EnumValue<BerRating>(ErrorMessage = "Choose a supported BER rating.")]
+		[EnumName<BerRating>(ErrorMessage = "Choose a supported BER rating.")]
 		public string? BerRating { get; init; }
 
 		[Range(0, int.MaxValue)]
@@ -37,10 +38,12 @@ public sealed record CreateListingInput
 
 	public sealed record AddressInput
 	{
+		[JsonPropertyName("line_1")]
 		[Required(ErrorMessage = "Address line 1 is required.")]
 		[StringLength(255)]
 		public required string Line1 { get; init; }
 
+		[JsonPropertyName("line_2")]
 		[StringLength(255)]
 		public string? Line2 { get; init; }
 

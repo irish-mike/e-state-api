@@ -6,18 +6,19 @@ namespace EState.Application.Common;
 public abstract class EnumValueAttribute : ValidationAttribute
 {
 	public abstract IReadOnlyCollection<string> Names { get; }
+
+	public override bool IsValid(object? value) =>
+		value is null || (value is string name && Names.Contains(name));
 }
 
 internal sealed class EnumValueAttribute<TEnum> : EnumValueAttribute
 	where TEnum : struct, Enum
 {
 	public override IReadOnlyCollection<string> Names => EnumUtils.GetSnakeCaseNames<TEnum>();
+}
 
-	public override bool IsValid(object? value)
-	{
-		if (value is null)
-			return true;
-
-		return value is string name && EnumUtils.IsDefined<TEnum>(name);
-	}
+internal sealed class EnumNameAttribute<TEnum> : EnumValueAttribute
+	where TEnum : struct, Enum
+{
+	public override IReadOnlyCollection<string> Names => Enum.GetNames<TEnum>();
 }

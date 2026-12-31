@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using EState.Domain.Modules.Properties;
 using Microsoft.AspNetCore.Http.Json;
 
 namespace EState.Api.Startup;
@@ -15,6 +16,7 @@ internal static class ApiJsonExtensions
 	{
 		options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower;
 		options.SerializerOptions.RespectNullableAnnotations = true;
+		options.SerializerOptions.Converters.Add(new JsonStringEnumConverter<BerRating>());
 		options.SerializerOptions.Converters.Add(
 			new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower, allowIntegerValues: false));
 	}

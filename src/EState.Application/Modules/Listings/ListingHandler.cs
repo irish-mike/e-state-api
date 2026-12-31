@@ -31,7 +31,7 @@ public class ListingHandler(IListingWriter writer, IUnitOfWork unitOfWork)
 			Bedrooms = propertyInput.Bedrooms,
 			Bathrooms = propertyInput.Bathrooms,
 			YearBuilt = propertyInput.YearBuilt,
-			BerRating = EnumUtils.ToNullableEnum<BerRating>(propertyInput.BerRating),
+			BerRating = propertyInput.BerRating is null ? null : Enum.Parse<BerRating>(propertyInput.BerRating),
 			FloorAreaSqm = propertyInput.FloorAreaSqm,
 			Description = propertyInput.Description,
 			Address = address

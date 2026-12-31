@@ -23,10 +23,6 @@ public static class EnumUtils
 	public static IReadOnlyCollection<string> GetSnakeCaseNames<TEnum>() where TEnum : struct, Enum =>
 		Lookup<TEnum>.ValuesByName.Keys;
 
-	/// <summary>Checks for an exact match against the enum's lowercase snake-case names.</summary>
-	public static bool IsDefined<TEnum>(string name) where TEnum : struct, Enum =>
-		Lookup<TEnum>.ValuesByName.ContainsKey(name);
-
 	private static class Lookup<TEnum> where TEnum : struct, Enum
 	{
 		public static readonly Dictionary<string, TEnum> ValuesByName = Enum.GetValues<TEnum>()

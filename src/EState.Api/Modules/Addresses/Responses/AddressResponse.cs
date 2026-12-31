@@ -1,11 +1,12 @@
+using System.Text.Json.Serialization;
 using EState.Domain.Modules.Addresses;
 
 namespace EState.Api.Modules.Addresses.Responses;
 
 public sealed record AddressResponse(
 	Guid Id,
-	string Line1,
-	string? Line2,
+	[property: JsonPropertyName("line_1")] string Line1,
+	[property: JsonPropertyName("line_2")] string? Line2,
 	string Town,
 	string County,
 	string Eircode,

@@ -946,7 +946,7 @@ Declare required client inputs with non-nullable `required` properties and ensur
 
 Use data annotations on the shared input or dedicated API request model for field-level rules. Ensure Minimal API validation is registered and active for the project's target framework (for example, `AddValidation()` on .NET 10 when using its [built-in validation](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/validation?view=aspnetcore-10.0)). Use application validation for use-case-specific rules and domain methods for invariants. Do not create a dedicated validator merely to duplicate request-model validation. Preserve the API's `400 Bad Request` validation contract, including errors keyed by C# property paths such as `Property.Address.Line1`.
 
-Listing requests and responses use lowercase snake case for enum values such as `semi_detached` and `b2`. OpenAPI lists the accepted enum values. Asking price in euros and floor area in square metres are optional, non-negative 32-bit integers. Both fields accept null.
+Listing requests and responses use lowercase snake case for enum values such as `semi_detached`. BER ratings are the exception and use their official names, such as `B2` and `Exempt`. OpenAPI lists the accepted enum values. Asking price in euros and floor area in square metres are optional, non-negative 32-bit integers. Both fields accept null.
 
 ### Authorization
 
