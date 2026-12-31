@@ -28,7 +28,7 @@ public sealed class ListingEndpoints : ApiEndpointGroup
 
 	private static async Task<IResult> GetListing(Guid id, ClaimsPrincipal principal, IListingReader reader)
 	{
-		var listing = await reader.FindById(id);
+		var listing = await reader.FindById(id, principal.GetCurrentIdentityId());
 
 		if (listing is null)
 			return Results.NotFound();

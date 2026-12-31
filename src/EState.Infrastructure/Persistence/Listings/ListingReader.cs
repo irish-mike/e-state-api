@@ -8,10 +8,11 @@ namespace EState.Infrastructure.Persistence.Listings;
 
 internal sealed class ListingReader(EStateDbContext db) : IListingReader
 {
-	public Task<Listing?> FindById(Guid id)
+	public Task<Listing?> FindById(Guid id, string? viewerIdentityId)
 	{
 		return db.Listings
 			.AsNoTracking()
+			.Where(listing => listing.Status != ListingStatus.Draft || listing.Seller.IdentityId == viewerIdentityId)
 			.Include(listing => listing.Property)
 			.ThenInclude(property => property.Address)
 			.Include(listing => listing.Seller)
@@ -26,6 +27,7 @@ internal sealed class ListingReader(EStateDbContext db) : IListingReader
 	{
 		return db.Listings
 			.AsNoTracking()
+			.Where(listing => listing.Status == ListingStatus.Listed)
 			.ApplyFilters(filters, db.Offers)
 			.ApplySort(sort)
 			.Include(listing => listing.Property)

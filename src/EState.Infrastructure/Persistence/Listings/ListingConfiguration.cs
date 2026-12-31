@@ -26,6 +26,9 @@ public sealed class ListingConfiguration : EntityConfiguration<Listing>
 				CheckConstraintSql.In("status", EnumUtils.GetSnakeCaseNames<ListingStatus>()));
 
 			table.HasCheckConstraint("ck_listings_asking_price_euro_non_negative", "asking_price_euro >= 0");
+
+			table.HasCheckConstraint("ck_listings_asking_price_euro_required_unless_draft",
+				"status = 'draft' OR asking_price_euro IS NOT NULL");
 		});
 	}
 
