@@ -12,4 +12,5 @@ public sealed record PropertyResponse(
 	short? YearBuilt,
 	BerRating? BerRating,
 	int? FloorAreaSqm,
-	string? Description);
+	string? Description,
+	string? ImageUrl);

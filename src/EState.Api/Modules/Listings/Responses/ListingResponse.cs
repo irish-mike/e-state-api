@@ -11,6 +11,9 @@ public sealed record ListingResponse(
 	int? AskingPrice,
 	int? HighestOffer,
 	ListingStatus Status,
+	int? Views,
+	int? Enquiries,
+	int Offers,
 	DateTime CreatedAt,
 	DateTime UpdatedAt,
 	PropertyResponse Property);
@@ -30,7 +33,8 @@ internal static class ListingResponseMapping
 			property.YearBuilt,
 			property.BerRating,
 			property.FloorAreaSqm,
-			property.Description);
+			property.Description,
+			ImageUrl: null);
 
 		return new ListingResponse(
 			listing.Id,
@@ -38,6 +42,9 @@ internal static class ListingResponseMapping
 			listing.AskingPrice,
 			HighestOffer: null,
 			listing.Status,
+			Views: null,
+			Enquiries: null,
+			Offers: 0,
 			listing.CreatedAt,
 			listing.UpdatedAt,
 			propertyResponse);
