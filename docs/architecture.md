@@ -358,14 +358,14 @@ public sealed class Listing
         Guid sellerId,
         string title,
         string address,
-        int? askingPriceEur,
+        int? askingPriceEuro,
         DateTimeOffset createdAtUtc)
     {
         Id = id;
         SellerId = sellerId;
         Title = title;
         Address = address;
-        AskingPriceEur = askingPriceEur;
+        AskingPriceEuro = askingPriceEuro;
         Status = ListingStatus.Draft;
         CreatedAtUtc = createdAtUtc;
     }
@@ -374,7 +374,7 @@ public sealed class Listing
     public Guid SellerId { get; private set; }
     public string Title { get; private set; } = string.Empty;
     public string Address { get; private set; } = string.Empty;
-    public int? AskingPriceEur { get; private set; }
+    public int? AskingPriceEuro { get; private set; }
     public ListingStatus Status { get; private set; }
     public DateTimeOffset CreatedAtUtc { get; private set; }
 
@@ -382,7 +382,7 @@ public sealed class Listing
         Guid sellerId,
         string title,
         string address,
-        int? askingPriceEur,
+        int? askingPriceEuro,
         DateTimeOffset createdAtUtc)
     {
         if (sellerId == Guid.Empty)
@@ -409,10 +409,10 @@ public sealed class Listing
             );
         }
 
-        if (askingPriceEur < 0)
+        if (askingPriceEuro < 0)
         {
             throw new ArgumentOutOfRangeException(
-                nameof(askingPriceEur),
+                nameof(askingPriceEuro),
                 "The asking price cannot be negative."
             );
         }
@@ -422,7 +422,7 @@ public sealed class Listing
             sellerId,
             title.Trim(),
             address.Trim(),
-            askingPriceEur,
+            askingPriceEuro,
             createdAtUtc
         );
     }
@@ -521,7 +521,7 @@ public sealed record GetListingResult(
     Guid Id,
     string Title,
     string Address,
-    int? AskingPriceEur,
+    int? AskingPriceEuro,
     ListingStatus Status,
     DateTimeOffset CreatedAtUtc
 );
@@ -559,7 +559,7 @@ internal sealed class ListingReader(
                 listing.Id,
                 listing.Title,
                 listing.Address,
-                listing.AskingPriceEur,
+                listing.AskingPriceEuro,
                 listing.Status,
                 listing.CreatedAtUtc
             ))

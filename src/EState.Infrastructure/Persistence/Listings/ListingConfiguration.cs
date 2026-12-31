@@ -25,7 +25,7 @@ public sealed class ListingConfiguration : EntityConfiguration<Listing>
 			table.HasCheckConstraint("ck_listings_status",
 				CheckConstraintSql.In("status", EnumUtils.GetSnakeCaseNames<ListingStatus>()));
 
-			table.HasCheckConstraint("ck_listings_asking_price_non_negative", "asking_price >= 0");
+			table.HasCheckConstraint("ck_listings_asking_price_euro_non_negative", "asking_price_euro >= 0");
 		});
 	}
 
@@ -37,8 +37,8 @@ public sealed class ListingConfiguration : EntityConfiguration<Listing>
 		builder.Property(listing => listing.SellerId)
 			.HasColumnName("seller_id");
 
-		builder.Property(listing => listing.AskingPrice)
-			.HasColumnName("asking_price");
+		builder.Property(listing => listing.AskingPriceEuro)
+			.HasColumnName("asking_price_euro");
 
 		builder.Property(listing => listing.Status)
 			.HasColumnName("status")

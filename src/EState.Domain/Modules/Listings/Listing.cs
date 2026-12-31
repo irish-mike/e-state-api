@@ -10,6 +10,6 @@ public sealed class Listing : Entity
 	public Property Property { get; set; } = null!;
 	public Guid SellerId { get; set; }
 	public User Seller { get; set; } = null!;
-	public int? AskingPrice { get; set; }
+	public int? AskingPriceEuro { get; set; }
 	public ListingStatus Status { get; private set; } = ListingStatus.Draft;
 }

@@ -8,8 +8,8 @@ namespace EState.Api.Modules.Listings.Responses;
 public sealed record ListingResponse(
 	Guid Id,
 	SellerResponse? Seller,
-	int? AskingPrice,
-	int? HighestOffer,
+	int? AskingPriceEuro,
+	int? HighestOfferEuro,
 	ListingStatus Status,
 	int? ViewCount,
 	int QuestionCount,
@@ -39,8 +39,8 @@ internal static class ListingResponseMapping
 		return new ListingResponse(
 			listing.Id,
 			seller?.ToSellerResponse(),
-			listing.AskingPrice,
-			HighestOffer: null,
+			listing.AskingPriceEuro,
+			HighestOfferEuro: null,
 			listing.Status,
 			ViewCount: null,
 			QuestionCount: 0,

@@ -44,7 +44,7 @@ VALUES
     )
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO listings (id, property_id, seller_id, asking_price, status, created_at, updated_at)
+INSERT INTO listings (id, property_id, seller_id, asking_price_euro, status, created_at, updated_at)
 VALUES
     (
         '40000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000001',

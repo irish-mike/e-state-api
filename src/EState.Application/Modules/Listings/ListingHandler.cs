@@ -40,7 +40,7 @@ public class ListingHandler(IListingWriter writer, IUnitOfWork unitOfWork)
 		var listing = new Listing
 		{
 			SellerId = sellerId,
-			AskingPrice = input.AskingPrice,
+			AskingPriceEuro = input.AskingPriceEuro,
 			Property = property
 		};
 

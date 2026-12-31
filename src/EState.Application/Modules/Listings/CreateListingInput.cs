@@ -8,7 +8,7 @@ namespace EState.Application.Modules.Listings;
 public sealed record CreateListingInput
 {
 	[Range(0, int.MaxValue)]
-	public int? AskingPrice { get; init; }
+	public int? AskingPriceEuro { get; init; }
 
 	public required PropertyInput Property { get; init; }
 
