@@ -5,6 +5,9 @@ namespace EState.Domain.Modules.Users;
 
 public sealed class User : Entity
 {
+	public const int MaxNameLength = 100;
+	public const int MaxPhoneNumberLength = 30;
+
 	public required string IdentityId { get; set; }
 	public required string FirstName { get; set; }
 	public required string LastName { get; set; }

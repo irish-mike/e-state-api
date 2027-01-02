@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using EState.Application.Common;
+using EState.Domain.Modules.Addresses;
 using EState.Domain.Modules.Properties;
 
 namespace EState.Application.Modules.Listings;
@@ -40,23 +41,23 @@ public sealed record CreateListingInput
 	{
 		[JsonPropertyName("line_1")]
 		[Required(ErrorMessage = "Address line 1 is required.")]
-		[StringLength(255)]
+		[StringLength(Address.MaxLineLength)]
 		public required string Line1 { get; init; }
 
 		[JsonPropertyName("line_2")]
-		[StringLength(255)]
+		[StringLength(Address.MaxLineLength)]
 		public string? Line2 { get; init; }
 
 		[Required(ErrorMessage = "Town is required.")]
-		[StringLength(100)]
+		[StringLength(Address.MaxTownLength)]
 		public required string Town { get; init; }
 
 		[Required(ErrorMessage = "County is required.")]
-		[StringLength(100)]
+		[StringLength(Address.MaxCountyLength)]
 		public required string County { get; init; }
 
 		[Required(ErrorMessage = "Eircode is required.")]
-		[StringLength(8)]
+		[StringLength(Address.MaxEircodeLength)]
 		public required string Eircode { get; init; }
 	}
 }

@@ -26,12 +26,12 @@ public sealed class UserConfiguration : EntityConfiguration<User>
 
 		builder.Property(user => user.FirstName)
 			.HasColumnName("first_name")
-			.HasMaxLength(100)
+			.HasMaxLength(User.MaxNameLength)
 			.IsRequired();
 
 		builder.Property(user => user.LastName)
 			.HasColumnName("last_name")
-			.HasMaxLength(100)
+			.HasMaxLength(User.MaxNameLength)
 			.IsRequired();
 
 		builder.Property(user => user.Email)
@@ -41,7 +41,7 @@ public sealed class UserConfiguration : EntityConfiguration<User>
 
 		builder.Property(user => user.PhoneNumber)
 			.HasColumnName("phone_number")
-			.HasMaxLength(30);
+			.HasMaxLength(User.MaxPhoneNumberLength);
 
 		builder.Property(user => user.AddressId)
 			.HasColumnName("address_id");

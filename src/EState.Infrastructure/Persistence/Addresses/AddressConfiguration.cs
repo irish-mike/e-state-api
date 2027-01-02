@@ -19,26 +19,26 @@ public sealed class AddressConfiguration : EntityConfiguration<Address>
 	{
 		builder.Property(address => address.Line1)
 			.HasColumnName("line_1")
-			.HasMaxLength(255)
+			.HasMaxLength(Address.MaxLineLength)
 			.IsRequired();
 
 		builder.Property(address => address.Line2)
 			.HasColumnName("line_2")
-			.HasMaxLength(255);
+			.HasMaxLength(Address.MaxLineLength);
 
 		builder.Property(address => address.Town)
 			.HasColumnName("town")
-			.HasMaxLength(100)
+			.HasMaxLength(Address.MaxTownLength)
 			.IsRequired();
 
 		builder.Property(address => address.County)
 			.HasColumnName("county")
-			.HasMaxLength(100)
+			.HasMaxLength(Address.MaxCountyLength)
 			.IsRequired();
 
 		builder.Property(address => address.Eircode)
 			.HasColumnName("eircode")
-			.HasMaxLength(8)
+			.HasMaxLength(Address.MaxEircodeLength)
 			.IsRequired();
 
 		builder.Property(address => address.CountryCode)

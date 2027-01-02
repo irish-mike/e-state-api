@@ -7,15 +7,15 @@ namespace EState.Application.Modules.Users;
 public sealed record UpdateProfileInput
 {
 	[Required(ErrorMessage = "First name is required.")]
-	[StringLength(50)]
+	[StringLength(User.MaxNameLength)]
 	public required string FirstName { get; init; }
 
 	[Required(ErrorMessage = "Last name is required.")]
-	[StringLength(50)]
+	[StringLength(User.MaxNameLength)]
 	public required string LastName { get; init; }
 
 	[Phone(ErrorMessage = "Enter a valid phone number.")]
-	[StringLength(30)]
+	[StringLength(User.MaxPhoneNumberLength)]
 	public required string? PhoneNumber { get; init; }
 
 	public required BuyerDetailsInput BuyerDetails { get; init; }
