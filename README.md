@@ -44,6 +44,10 @@ make run
 
 On subsequent starts, run `make run` again. Use `make test` to run the tests and `make help` to list the available commands.
 
+### Uploaded files
+
+Development saves uploaded files in `files/`, set by `Storage:Directory`. `make db-reset` does not clear it.
+
 ### Authentication provider
 
 `make run` uses the Development environment. Its `Authentication:Provider` setting selects the local login handler, which signs in the seeded user whose `identity_id` matches `Authentication:Development:IdentityId` without external credentials. This handler accepts no password. Keep the development API local. Startup rejects the development provider in every other environment.

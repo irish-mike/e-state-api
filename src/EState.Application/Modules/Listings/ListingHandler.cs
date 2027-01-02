@@ -1,9 +1,15 @@
 ﻿using EState.Application.Abstractions.Persistence;
+using EState.Application.Abstractions.Storage;
+using EState.Application.Common;
 using EState.Domain.Modules.Listings;
 
 namespace EState.Application.Modules.Listings;
 
-public class ListingHandler(IListingReader reader, IListingWriter writer, IUnitOfWork unitOfWork)
+public class ListingHandler(
+	IListingReader reader,
+	IListingWriter writer,
+	IUnitOfWork unitOfWork,
+	IFileStorage storage)
 {
 	public async Task<Listing> CreateListing(
 		Guid sellerId,
@@ -40,6 +46,32 @@ public class ListingHandler(IListingReader reader, IListingWriter writer, IUnitO
 		return new UpdateListingResult(UpdateListingStatus.Updated, listing);
 	}
 
+	public async Task<Listing?> UpdateListingImage(
+		Guid id,
+		string sellerIdentityId,
+		ImageFile image,
+		CancellationToken cancellationToken)
+	{
+		var listing = await writer.FindSellerListing(id, sellerIdentityId, cancellationToken);
+
+		if (listing is null)
+			return null;
+
+		var previousKey = listing.Property.ImageKey;
+		var key = $"properties/{Guid.NewGuid()}{image.Extension}";
+
+		await storage.Save(key, new MemoryStream(image.Content), cancellationToken);
+
+		listing.Property.ImageKey = key;
+		writer.MarkUpdated(listing);
+		await unitOfWork.SaveChangesAsync(cancellationToken);
+
+		if (previousKey is not null)
+			await storage.Delete(previousKey, cancellationToken);
+
+		return listing;
+	}
+
 	public async Task<PublishListingResult?> PublishListing(
 		Guid id,
 		string sellerIdentityId,
@@ -69,8 +101,13 @@ public class ListingHandler(IListingReader reader, IListingWriter writer, IUnitO
 		if (await reader.HasOffers(id, cancellationToken))
 			return DeleteListingStatus.HasOffers;
 
+		var imageKey = listing.Property.ImageKey;
+
 		writer.Remove(listing);
 		await unitOfWork.SaveChangesAsync(cancellationToken);
+
+		if (imageKey is not null)
+			await storage.Delete(imageKey, cancellationToken);
 
 		return DeleteListingStatus.Deleted;
 	}

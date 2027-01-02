@@ -35,7 +35,7 @@ In practical terms:
 | Reads | Direct EF Core, Dapper, or SQL projections into response models |
 | Request handling | ASP.NET Core Minimal APIs grouped by resource or business module; explicit calls to application operations |
 | Background work | PostgreSQL outbox processed by `BackgroundService` |
-| Files | Private S3-compatible object storage |
+| Files | Private storage behind `IFileStorage` |
 | API | REST using Minimal APIs and OpenAPI; no URL version prefix |
 
 The architecture deliberately avoids:
@@ -894,6 +894,8 @@ public sealed record SaleDocumentRow(
     DateTimeOffset? LastUpdatedAt
 );
 ```
+
+Access files through `IFileStorage`, with one adapter per storage provider. Store a generated key in the database, never a path or URL.
 
 Object storage remains private. An authorized API endpoint either streams a file or issues a short-lived signed URL after checking sale participation and document permissions.
 

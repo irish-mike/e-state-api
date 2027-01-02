@@ -69,6 +69,10 @@ public sealed class PropertyConfiguration : EntityConfiguration<Property>
 		builder.Property(property => property.Description)
 			.HasColumnName("description")
 			.HasColumnType("text");
+
+		builder.Property(property => property.ImageKey)
+			.HasColumnName("image_key")
+			.HasMaxLength(500);
 	}
 
 	private static void ConfigureIndexes(EntityTypeBuilder<Property> builder)

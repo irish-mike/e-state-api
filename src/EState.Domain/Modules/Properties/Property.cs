@@ -14,4 +14,5 @@ public sealed class Property : Entity
 	public BerRating? BerRating { get; set; }
 	public int? FloorAreaSqm { get; set; }
 	public string? Description { get; set; }
+	public string? ImageKey { get; set; }
 }

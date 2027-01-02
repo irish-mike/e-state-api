@@ -35,7 +35,7 @@ internal static class ListingResponseMapping
 			property.BerRating,
 			property.FloorAreaSqm,
 			property.Description,
-			ImageUrl: null);
+			listing.GetImageUrl());
 
 		return new ListingResponse(
 			listing.Id,
@@ -50,5 +50,17 @@ internal static class ListingResponseMapping
 			listing.CreatedAt,
 			listing.UpdatedAt,
 			propertyResponse);
+	}
+
+	private static string? GetImageUrl(this Listing listing)
+	{
+		var imageKey = listing.Property.ImageKey;
+
+		if (imageKey is null)
+			return null;
+
+		var version = Path.GetFileNameWithoutExtension(imageKey);
+
+		return $"/api/listing/{listing.Id}/image?version={version}";
 	}
 }
