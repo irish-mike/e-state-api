@@ -17,14 +17,15 @@ VALUES
     ('10000000-0000-4000-8000-000000000013', 'Site at Ballinderry Road', NULL, 'Kells', 'Meath', 'A82 A113'),
     ('10000000-0000-4000-8000-000000000014', 'Apartment 22, Salthill Court', 'Salthill', 'Galway', 'Galway', 'H91 A114'),
     ('10000000-0000-4000-8000-000000000015', 'The Old Rectory', 'Church Lane', 'Swords', 'Dublin', 'K67 A115'),
-    ('10000000-0000-4000-8000-000000000016', '16 Orchard View', NULL, 'Lucan', 'Dublin', 'K78 A116')
+    ('10000000-0000-4000-8000-000000000016', '16 Orchard View', NULL, 'Lucan', 'Dublin', 'K78 A116'),
+    ('10000000-0000-4000-8000-000000000017', '7 Beech Lawn', NULL, 'Clonee', 'Dublin', 'D15 A117')
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO users (id, identity_id, first_name, last_name, email, phone_number, address_id, is_verified)
 VALUES
     ('20000000-0000-4000-8000-000000000001', :'michael_identity_id', 'Michael', 'Grinnell', 'michael.grinnell@example.com', '+353 1 555 0101', '10000000-0000-4000-8000-000000000003', true),
     ('20000000-0000-4000-8000-000000000002', 'aoife-byrne', 'Aoife', 'Byrne', 'aoife.byrne@example.com', '+353 1 555 0102', '10000000-0000-4000-8000-000000000004', false),
-    ('20000000-0000-4000-8000-000000000003', 'patrick-and-cara', 'Patrick', 'and Cara', 'patrick.cara@example.com', '+353 1 555 0103', '10000000-0000-4000-8000-000000000001', true),
+    ('20000000-0000-4000-8000-000000000003', 'patrick-and-cara', 'Patrick', 'and Cara', 'patrick.cara@example.com', '+353 1 555 0103', '10000000-0000-4000-8000-000000000017', true),
     ('20000000-0000-4000-8000-000000000004', 'ciaran-murphy', 'Ciarán', 'Murphy', 'ciaran.murphy@example.com', '+353 1 555 0104', '10000000-0000-4000-8000-000000000005', true),
     ('20000000-0000-4000-8000-000000000005', 'niamh-kelly', 'Niamh', 'Kelly', 'niamh.kelly@example.com', '+353 1 555 0105', '10000000-0000-4000-8000-000000000006', false)
 ON CONFLICT (id) DO NOTHING;

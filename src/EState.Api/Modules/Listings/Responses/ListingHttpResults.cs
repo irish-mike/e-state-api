@@ -25,4 +25,18 @@ internal static class ListingHttpResults
 			_ => throw new UnreachableException()
 		};
 	}
+
+	public static IResult ToHttpResult(this DeleteListingStatus status)
+	{
+		return status switch
+		{
+			DeleteListingStatus.Deleted =>
+				Results.NoContent(),
+			DeleteListingStatus.NotFound =>
+				Results.NotFound(),
+			DeleteListingStatus.HasOffers =>
+				ProblemResults.Conflict("listing_has_offers", "A listing with offers cannot be deleted."),
+			_ => throw new UnreachableException()
+		};
+	}
 }

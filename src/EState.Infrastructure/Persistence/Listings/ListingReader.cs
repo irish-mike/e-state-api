@@ -31,6 +31,11 @@ internal sealed class ListingReader(EStateDbContext db) : IListingReader
 			.ToPage(pagination, cancellationToken);
 	}
 
+	public Task<bool> HasOffers(Guid id, CancellationToken cancellationToken)
+	{
+		return db.Offers.AnyAsync(offer => offer.ListingId == id, cancellationToken);
+	}
+
 	public Task<Page<Listing>> Search(
 		ListingFilters filters,
 		ListingSort sort,

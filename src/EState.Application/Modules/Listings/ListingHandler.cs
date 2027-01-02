@@ -6,7 +6,7 @@ using EState.Domain.Modules.Properties;
 
 namespace EState.Application.Modules.Listings;
 
-public class ListingHandler(IListingWriter writer, IUnitOfWork unitOfWork)
+public class ListingHandler(IListingReader reader, IListingWriter writer, IUnitOfWork unitOfWork)
 {
 	public async Task<Listing> CreateListing(
 		Guid sellerId,
@@ -64,5 +64,24 @@ public class ListingHandler(IListingWriter writer, IUnitOfWork unitOfWork)
 		await unitOfWork.SaveChangesAsync(cancellationToken);
 
 		return new PublishListingResult(status, listing);
+	}
+
+	public async Task<DeleteListingStatus> DeleteListing(
+		Guid id,
+		string sellerIdentityId,
+		CancellationToken cancellationToken)
+	{
+		var listing = await writer.FindSellerListing(id, sellerIdentityId, cancellationToken);
+
+		if (listing is null)
+			return DeleteListingStatus.NotFound;
+
+		if (await reader.HasOffers(id, cancellationToken))
+			return DeleteListingStatus.HasOffers;
+
+		writer.Remove(listing);
+		await unitOfWork.SaveChangesAsync(cancellationToken);
+
+		return DeleteListingStatus.Deleted;
 	}
 }

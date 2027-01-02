@@ -19,4 +19,11 @@ internal sealed class ListingWriter(EStateDbContext db) : IListingWriter
 	{
 		db.Listings.Add(listing);
 	}
+
+	public void Remove(Listing listing)
+	{
+		db.Listings.Remove(listing);
+		db.Properties.Remove(listing.Property);
+		db.Addresses.Remove(listing.Property.Address);
+	}
 }

@@ -16,6 +16,8 @@ public interface IListingReader
 		Pagination pagination,
 		CancellationToken cancellationToken);
 
+	Task<bool> HasOffers(Guid id, CancellationToken cancellationToken);
+
 	Task<Page<Listing>> Search(
 		ListingFilters filters,
 		ListingSort sort,
