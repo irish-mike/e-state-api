@@ -202,7 +202,7 @@ EState.Infrastructure/Persistence/Listings/ListingReader.cs
 EState.Infrastructure/Persistence/Listings/ListingConfiguration.cs
 ```
 
-Keep feature-specific EF Core configurations alongside the feature's persistence code. Put configurations shared across features, such as timestamp mappings, in `Persistence/Configurations/`.
+Keep feature-specific EF Core configurations alongside the feature's persistence code. Put configurations shared across features, such as timestamp mappings, in `Persistence/Shared/`.
 
 ## 7. Pragmatic domain-driven design
 
@@ -651,6 +651,15 @@ Change domain entity or EF configuration
 ```
 
 Use generated EF migrations for ordinary schema changes. Use handwritten SQL inside migrations for PostgreSQL-specific constraints, partial indexes, data migrations, or features EF cannot express clearly.
+
+Keep each migration to one logical change, and never edit one that has been applied to a shared environment. Check for missing migrations in CI with `dotnet ef migrations has-pending-model-changes`.
+
+### Persistence rules
+
+- Define a length limit shared by input validation and the database once, as a constant on the domain entity, and use it in both places.
+- Index every foreign key and choose its delete behavior deliberately. Default to `Restrict`, which blocks deleting a row that other rows still reference.
+- Set `UpdatedAt` centrally when the context saves, not in individual handlers.
+- Translate a database conflict into an application result only when it is an expected outcome, such as a duplicate email or a competing accepted offer. Match the specific constraint, and let other database errors reach the exception handler.
 
 ## 13. Tasks and asynchronous code
 
