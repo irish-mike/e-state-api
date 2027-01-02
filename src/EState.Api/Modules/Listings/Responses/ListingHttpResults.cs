@@ -35,10 +35,27 @@ internal static class ListingHttpResults
 		{
 			PublishListingStatus.Published =>
 				Results.Ok(listing.ToResponse(listing.Seller)),
-			PublishListingStatus.NotDraft =>
-				ProblemResults.Conflict("listing_not_draft", "Only draft listings can be published."),
+			PublishListingStatus.NotPublishable =>
+				ProblemResults.Conflict("listing_not_publishable", "Only draft or unlisted listings can be published."),
 			PublishListingStatus.Incomplete =>
 				ProblemResults.Conflict("listing_incomplete", "Add an asking price and a description before publishing."),
+			_ => throw new UnreachableException()
+		};
+	}
+
+	public static IResult ToHttpResult(this UnpublishListingResult? result)
+	{
+		if (result is null)
+			return Results.NotFound();
+
+		var (status, listing) = result;
+
+		return status switch
+		{
+			UnpublishListingStatus.Unpublished =>
+				Results.Ok(listing.ToResponse(listing.Seller)),
+			UnpublishListingStatus.NotListed =>
+				ProblemResults.Conflict("listing_not_listed", "Only live listings can be unpublished."),
 			_ => throw new UnreachableException()
 		};
 	}

@@ -12,7 +12,9 @@ internal sealed class ListingReader(EStateDbContext db) : IListingReader
 	{
 		return db.Listings
 			.AsNoTracking()
-			.Where(listing => listing.Status != ListingStatus.Draft || listing.Seller.IdentityId == viewerIdentityId)
+			.Where(listing => listing.Status == ListingStatus.Listed
+				|| listing.Status == ListingStatus.Archived
+				|| listing.Seller.IdentityId == viewerIdentityId)
 			.IncludeDetails()
 			.SingleOrDefaultAsync(listing => listing.Id == id);
 	}

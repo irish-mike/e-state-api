@@ -58,6 +58,12 @@ public sealed class ListingEndpoints : ApiEndpointGroup
 			.ProducesProblem(StatusCodes.Status404NotFound)
 			.ProducesProblem(StatusCodes.Status409Conflict);
 
+		group.MapPost("/{id:guid}/unpublish", UnpublishListing)
+			.RequireSameOrigin()
+			.Produces<ListingResponse>()
+			.ProducesProblem(StatusCodes.Status404NotFound)
+			.ProducesProblem(StatusCodes.Status409Conflict);
+
 		group.MapDelete("/{id:guid}", DeleteListing)
 			.RequireSameOrigin()
 			.Produces(StatusCodes.Status204NoContent)
@@ -158,6 +164,18 @@ public sealed class ListingEndpoints : ApiEndpointGroup
 	{
 		var identityId = principal.GetRequiredIdentityId();
 		var result = await handler.PublishListing(id, identityId, cancellationToken);
+
+		return result.ToHttpResult();
+	}
+
+	private static async Task<IResult> UnpublishListing(
+		Guid id,
+		ClaimsPrincipal principal,
+		ListingHandler handler,
+		CancellationToken cancellationToken)
+	{
+		var identityId = principal.GetRequiredIdentityId();
+		var result = await handler.UnpublishListing(id, identityId, cancellationToken);
 
 		return result.ToHttpResult();
 	}

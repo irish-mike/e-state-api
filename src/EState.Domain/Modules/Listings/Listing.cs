@@ -17,15 +17,25 @@ public sealed class Listing : Entity
 
 	public PublishListingStatus Publish()
 	{
-		if (Status != ListingStatus.Draft)
-			return PublishListingStatus.NotDraft;
+		if (Status is not (ListingStatus.Draft or ListingStatus.Unlisted))
+			return PublishListingStatus.NotPublishable;
 
 		if (!IsComplete)
 			return PublishListingStatus.Incomplete;
 
 		Status = ListingStatus.Listed;
-		PublishedAt = DateTime.UtcNow;
+		PublishedAt ??= DateTime.UtcNow;
 
 		return PublishListingStatus.Published;
+	}
+
+	public UnpublishListingStatus Unpublish()
+	{
+		if (Status != ListingStatus.Listed)
+			return UnpublishListingStatus.NotListed;
+
+		Status = ListingStatus.Unlisted;
+
+		return UnpublishListingStatus.Unpublished;
 	}
 }

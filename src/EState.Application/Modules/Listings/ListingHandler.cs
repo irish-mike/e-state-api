@@ -88,6 +88,22 @@ public class ListingHandler(
 		return new PublishListingResult(status, listing);
 	}
 
+	public async Task<UnpublishListingResult?> UnpublishListing(
+		Guid id,
+		string sellerIdentityId,
+		CancellationToken cancellationToken)
+	{
+		var listing = await writer.FindSellerListing(id, sellerIdentityId, cancellationToken);
+
+		if (listing is null)
+			return null;
+
+		var status = listing.Unpublish();
+		await unitOfWork.SaveChangesAsync(cancellationToken);
+
+		return new UnpublishListingResult(status, listing);
+	}
+
 	public async Task<DeleteListingStatus> DeleteListing(
 		Guid id,
 		string sellerIdentityId,
