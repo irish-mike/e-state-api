@@ -11,6 +11,11 @@ public interface IListingReader
 	/// </summary>
 	Task<Listing?> FindById(Guid id, string? viewerIdentityId);
 
+	Task<Page<Listing>> FindSellerListings(
+		string sellerIdentityId,
+		Pagination pagination,
+		CancellationToken cancellationToken);
+
 	Task<Page<Listing>> Search(
 		ListingFilters filters,
 		ListingSort sort,

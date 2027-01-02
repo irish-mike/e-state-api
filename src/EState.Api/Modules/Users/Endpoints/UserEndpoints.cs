@@ -1,7 +1,11 @@
 using System.Security.Claims;
 using EState.Api.Modules.Auth;
+using EState.Api.Modules.Listings.Responses;
 using EState.Api.Modules.Users.Responses;
 using EState.Api.Shared.Endpoints;
+using EState.Api.Shared.Requests;
+using EState.Api.Shared.Responses;
+using EState.Application.Modules.Listings;
 using EState.Application.Modules.Users;
 
 namespace EState.Api.Modules.Users.Endpoints;
@@ -25,6 +29,10 @@ public sealed class UserEndpoints : ApiEndpointGroup
 			.Produces<UserResponse>()
 			.ProducesValidationProblem()
 			.ProducesProblem(StatusCodes.Status403Forbidden);
+
+		group.MapGet("/me/listings", GetMyListings)
+			.Produces<PaginatedResponse<ListingResponse>>()
+			.ProducesValidationProblem();
 
 		group.MapPost("/verify", VerifyUser)
 			.RequireSameOrigin()
@@ -63,6 +71,19 @@ public sealed class UserEndpoints : ApiEndpointGroup
 		var user = await handler.UpdateProfile(identityId, request, cancellationToken);
 
 		return user.ToHttpResult();
+	}
+
+	private static async Task<IResult> GetMyListings(
+		[AsParameters] PaginationRequest pagination,
+		ClaimsPrincipal principal,
+		IListingReader reader,
+		CancellationToken cancellationToken)
+	{
+		var identityId = principal.GetRequiredIdentityId();
+		var page = await reader.FindSellerListings(identityId, pagination.ToPagination(), cancellationToken);
+		var results = page.Items.Select(listing => listing.ToResponse(listing.Seller)).ToList();
+
+		return Results.Ok(new PaginatedResponse<ListingResponse>(page.TotalCount, results));
 	}
 
 	private static async Task<IResult> VerifyUser(

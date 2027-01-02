@@ -17,6 +17,20 @@ internal sealed class ListingReader(EStateDbContext db) : IListingReader
 			.SingleOrDefaultAsync(listing => listing.Id == id);
 	}
 
+	public Task<Page<Listing>> FindSellerListings(
+		string sellerIdentityId,
+		Pagination pagination,
+		CancellationToken cancellationToken)
+	{
+		return db.Listings
+			.AsNoTracking()
+			.Where(listing => listing.Seller.IdentityId == sellerIdentityId)
+			.OrderByDescending(listing => listing.CreatedAt)
+			.ThenBy(listing => listing.Id)
+			.IncludeDetails()
+			.ToPage(pagination, cancellationToken);
+	}
+
 	public Task<Page<Listing>> Search(
 		ListingFilters filters,
 		ListingSort sort,
