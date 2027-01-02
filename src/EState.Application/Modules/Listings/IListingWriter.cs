@@ -8,5 +8,7 @@ public interface IListingWriter
 
 	void Add(Listing listing);
 
+	void MarkUpdated(Listing listing);
+
 	void Remove(Listing listing);
 }

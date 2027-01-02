@@ -7,7 +7,7 @@ public class ListingHandler(IListingReader reader, IListingWriter writer, IUnitO
 {
 	public async Task<Listing> CreateListing(
 		Guid sellerId,
-		CreateListingInput input,
+		ListingInput input,
 		CancellationToken cancellationToken)
 	{
 		var listing = input.ToListing(sellerId);
@@ -16,6 +16,27 @@ public class ListingHandler(IListingReader reader, IListingWriter writer, IUnitO
 		await unitOfWork.SaveChangesAsync(cancellationToken);
 
 		return listing;
+	}
+
+	public async Task<UpdateListingResult?> UpdateListing(
+		Guid id,
+		string sellerIdentityId,
+		ListingInput input,
+		CancellationToken cancellationToken)
+	{
+		var listing = await writer.FindSellerListing(id, sellerIdentityId, cancellationToken);
+
+		if (listing is null)
+			return null;
+
+		if (listing.Status != ListingStatus.Draft && input.AskingPriceEuro is null)
+			return new UpdateListingResult(UpdateListingStatus.AskingPriceRequired, listing);
+
+		input.ApplyTo(listing);
+		writer.MarkUpdated(listing);
+		await unitOfWork.SaveChangesAsync(cancellationToken);
+
+		return new UpdateListingResult(UpdateListingStatus.Updated, listing);
 	}
 
 	public async Task<PublishListingResult?> PublishListing(

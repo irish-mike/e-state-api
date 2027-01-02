@@ -7,7 +7,7 @@ using EState.Domain.Modules.Properties;
 
 namespace EState.Application.Modules.Listings;
 
-public sealed record CreateListingInput
+public sealed record ListingInput
 {
 	[Range(0, int.MaxValue)]
 	public int? AskingPriceEuro { get; init; }
@@ -63,9 +63,9 @@ public sealed record CreateListingInput
 	}
 }
 
-internal static class CreateListingInputMapping
+internal static class ListingInputMapping
 {
-	public static Listing ToListing(this CreateListingInput input, Guid sellerId)
+	public static Listing ToListing(this ListingInput input, Guid sellerId)
 	{
 		return new Listing
 		{
@@ -75,7 +75,13 @@ internal static class CreateListingInputMapping
 		};
 	}
 
-	private static Property ToProperty(this CreateListingInput.PropertyInput input)
+	public static void ApplyTo(this ListingInput input, Listing listing)
+	{
+		listing.AskingPriceEuro = input.AskingPriceEuro;
+		input.Property.ApplyTo(listing.Property);
+	}
+
+	private static Property ToProperty(this ListingInput.PropertyInput input)
 	{
 		return new Property
 		{
@@ -83,14 +89,31 @@ internal static class CreateListingInputMapping
 			Bedrooms = input.Bedrooms,
 			Bathrooms = input.Bathrooms,
 			YearBuilt = input.YearBuilt,
-			BerRating = input.BerRating is null ? null : Enum.Parse<BerRating>(input.BerRating),
+			BerRating = input.GetBerRating(),
 			FloorAreaSqm = input.FloorAreaSqm,
 			Description = input.Description,
 			Address = input.Address.ToAddress()
 		};
 	}
 
-	private static Address ToAddress(this CreateListingInput.AddressInput input)
+	private static void ApplyTo(this ListingInput.PropertyInput input, Property property)
+	{
+		property.PropertyType = EnumUtils.ToEnum<PropertyType>(input.PropertyType);
+		property.Bedrooms = input.Bedrooms;
+		property.Bathrooms = input.Bathrooms;
+		property.YearBuilt = input.YearBuilt;
+		property.BerRating = input.GetBerRating();
+		property.FloorAreaSqm = input.FloorAreaSqm;
+		property.Description = input.Description;
+		input.Address.ApplyTo(property.Address);
+	}
+
+	private static BerRating? GetBerRating(this ListingInput.PropertyInput input)
+	{
+		return input.BerRating is null ? null : Enum.Parse<BerRating>(input.BerRating);
+	}
+
+	private static Address ToAddress(this ListingInput.AddressInput input)
 	{
 		return new Address
 		{
@@ -100,5 +123,14 @@ internal static class CreateListingInputMapping
 			County = input.County,
 			Eircode = input.Eircode
 		};
+	}
+
+	private static void ApplyTo(this ListingInput.AddressInput input, Address address)
+	{
+		address.Line1 = input.Line1;
+		address.Line2 = input.Line2;
+		address.Town = input.Town;
+		address.County = input.County;
+		address.Eircode = input.Eircode;
 	}
 }

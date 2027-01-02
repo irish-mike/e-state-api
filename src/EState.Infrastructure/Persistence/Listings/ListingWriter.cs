@@ -20,6 +20,11 @@ internal sealed class ListingWriter(EStateDbContext db) : IListingWriter
 		db.Listings.Add(listing);
 	}
 
+	public void MarkUpdated(Listing listing)
+	{
+		db.Entry(listing).Property(entity => entity.UpdatedAt).IsModified = true;
+	}
+
 	public void Remove(Listing listing)
 	{
 		db.Listings.Remove(listing);

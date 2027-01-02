@@ -170,7 +170,7 @@ A simple read endpoint calls the reader directly. A write goes through a handler
 EState.Application/
   Modules/
     Listings/
-      CreateListingInput.cs
+      ListingInput.cs
       ListingHandler.cs
       IListingReader.cs
       IListingWriter.cs
@@ -473,7 +473,7 @@ public interface IUnitOfWork
 
 The seller ID comes from the authenticated backend user rather than a `seller_id` supplied by the frontend.
 
-The handler accepts a shared `CreateListingInput` and the server-supplied seller ID as a separate argument. The input describes the fields the client can supply and their validation rules. Use application validation for rules specific to a use case that do not naturally belong to a domain object.
+The handler accepts a shared `ListingInput` and the server-supplied seller ID as a separate argument. The input describes the fields the client can supply and their validation rules. Use application validation for rules specific to a use case that do not naturally belong to a domain object.
 
 The domain repeats essential invariant checks so invalid entities cannot be created through another entry point. Database constraints protect persistence and cross-request consistency.
 
@@ -483,7 +483,7 @@ The domain repeats essential invariant checks so invalid entities cannot be crea
 
 ### Shared input
 
-The POST endpoint binds [CreateListingInput](../src/EState.Application/Modules/Listings/CreateListingInput.cs) directly, including its property and address inputs. The API validation pipeline applies the input's data annotations before invoking the endpoint.
+The create and update endpoints bind [ListingInput](../src/EState.Application/Modules/Listings/ListingInput.cs) directly, including its property and address inputs. The API validation pipeline applies the input's data annotations before invoking the endpoint.
 
 The `CreateListing` HTTP method is part of `ListingEndpoints`, shown with the read operation in section 11.
 
@@ -580,7 +580,7 @@ public sealed class ListingEndpoints : ApiEndpointGroup
     }
 
     private static async Task<IResult> CreateListing(
-        CreateListingInput request,
+        ListingInput request,
         ListingHandler handler,
         ICurrentUser currentUser,
         CancellationToken cancellationToken)

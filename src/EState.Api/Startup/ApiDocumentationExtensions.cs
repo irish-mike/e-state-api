@@ -46,9 +46,9 @@ internal static partial class ApiDocumentationExtensions
 	{
 		return typeInfo.Type switch
 		{
-			var type when type == typeof(CreateListingInput) => "ListingRequest",
-			var type when type == typeof(CreateListingInput.PropertyInput) => "PropertyRequest",
-			var type when type == typeof(CreateListingInput.AddressInput) => "AddressRequest",
+			var type when type == typeof(ListingInput) => "ListingRequest",
+			var type when type == typeof(ListingInput.PropertyInput) => "PropertyRequest",
+			var type when type == typeof(ListingInput.AddressInput) => "AddressRequest",
 			var type when type == typeof(UpdateProfileInput) => "ProfileRequest",
 			var type when type == typeof(UpdateProfileInput.BuyerDetailsInput) => "BuyerDetailsRequest",
 			_ => OpenApiOptions.CreateDefaultSchemaReferenceId(typeInfo)

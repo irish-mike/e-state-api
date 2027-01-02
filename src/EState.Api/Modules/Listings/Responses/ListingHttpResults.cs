@@ -7,6 +7,23 @@ namespace EState.Api.Modules.Listings.Responses;
 
 internal static class ListingHttpResults
 {
+	public static IResult ToHttpResult(this UpdateListingResult? result)
+	{
+		if (result is null)
+			return Results.NotFound();
+
+		var (status, listing) = result;
+
+		return status switch
+		{
+			UpdateListingStatus.Updated =>
+				Results.Ok(listing.ToResponse(listing.Seller)),
+			UpdateListingStatus.AskingPriceRequired =>
+				ProblemResults.Conflict("asking_price_required", "A published listing needs an asking price."),
+			_ => throw new UnreachableException()
+		};
+	}
+
 	public static IResult ToHttpResult(this PublishListingResult? result)
 	{
 		if (result is null)

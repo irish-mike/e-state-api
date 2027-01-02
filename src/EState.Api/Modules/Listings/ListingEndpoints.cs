@@ -25,6 +25,13 @@ public sealed class ListingEndpoints : ApiEndpointGroup
 			.ProducesValidationProblem()
 			.ProducesProblem(StatusCodes.Status403Forbidden);
 
+		group.MapPut("/{id:guid}", UpdateListing)
+			.RequireSameOrigin()
+			.Produces<ListingResponse>()
+			.ProducesValidationProblem()
+			.ProducesProblem(StatusCodes.Status404NotFound)
+			.ProducesProblem(StatusCodes.Status409Conflict);
+
 		group.MapPost("/{id:guid}/publish", PublishListing)
 			.RequireSameOrigin()
 			.Produces<ListingResponse>()
@@ -51,7 +58,7 @@ public sealed class ListingEndpoints : ApiEndpointGroup
 	}
 
 	private static async Task<IResult> CreateListing(
-		CreateListingInput request,
+		ListingInput request,
 		ClaimsPrincipal principal,
 		UserHandler userHandler,
 		ListingHandler listingHandler,
@@ -66,6 +73,19 @@ public sealed class ListingEndpoints : ApiEndpointGroup
 		var listing = await listingHandler.CreateListing(seller.Id, request, cancellationToken);
 
 		return Results.Created($"/api/listing/{listing.Id}", listing.ToResponse(seller));
+	}
+
+	private static async Task<IResult> UpdateListing(
+		Guid id,
+		ListingInput request,
+		ClaimsPrincipal principal,
+		ListingHandler handler,
+		CancellationToken cancellationToken)
+	{
+		var identityId = principal.GetRequiredIdentityId();
+		var result = await handler.UpdateListing(id, identityId, request, cancellationToken);
+
+		return result.ToHttpResult();
 	}
 
 	private static async Task<IResult> PublishListing(
