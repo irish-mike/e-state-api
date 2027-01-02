@@ -1,6 +1,6 @@
 -- Fictional development data. Fixed UUIDs make this safe to run repeatedly.
 
-INSERT INTO addresses (id, line_1, line_2, town, county, eircode)
+INSERT INTO addresses (id, line_1, line_2, town, county, postcode)
 VALUES
     ('10000000-0000-4000-8000-000000000001', 'Apartment 18, Hazel Court', NULL, 'Clonee', 'Dublin', 'D15 A101'),
     ('10000000-0000-4000-8000-000000000002', '2 Cois Glaisín Close', 'Johnstown', 'Navan', 'Meath', 'C15 A102'),

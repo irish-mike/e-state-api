@@ -36,9 +36,9 @@ public sealed class AddressConfiguration : EntityConfiguration<Address>
 			.HasMaxLength(Address.MaxCountyLength)
 			.IsRequired();
 
-		builder.Property(address => address.Eircode)
-			.HasColumnName("eircode")
-			.HasMaxLength(Address.MaxEircodeLength)
+		builder.Property(address => address.Postcode)
+			.HasColumnName("postcode")
+			.HasMaxLength(Address.MaxPostcodeLength)
 			.IsRequired();
 
 		builder.Property(address => address.CountryCode)

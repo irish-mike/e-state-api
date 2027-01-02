@@ -9,7 +9,7 @@ public sealed record AddressResponse(
 	[property: JsonPropertyName("line_2")] string? Line2,
 	string Town,
 	string County,
-	string Eircode,
+	string Postcode,
 	string CountryCode);
 
 internal static class AddressResponseMapping
@@ -22,7 +22,7 @@ internal static class AddressResponseMapping
 			address.Line2,
 			address.Town,
 			address.County,
-			address.Eircode,
+			address.Postcode,
 			address.CountryCode);
 	}
 }

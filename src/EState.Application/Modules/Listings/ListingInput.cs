@@ -57,9 +57,9 @@ public sealed record ListingInput
 		[StringLength(Address.MaxCountyLength)]
 		public required string County { get; init; }
 
-		[Required(ErrorMessage = "Eircode is required.")]
-		[StringLength(Address.MaxEircodeLength)]
-		public required string Eircode { get; init; }
+		[Required(ErrorMessage = "Postcode is required.")]
+		[StringLength(Address.MaxPostcodeLength)]
+		public required string Postcode { get; init; }
 	}
 }
 
@@ -121,7 +121,7 @@ internal static class ListingInputMapping
 			Line2 = input.Line2,
 			Town = input.Town,
 			County = input.County,
-			Eircode = input.Eircode
+			Postcode = input.Postcode
 		};
 	}
 
@@ -131,6 +131,6 @@ internal static class ListingInputMapping
 		address.Line2 = input.Line2;
 		address.Town = input.Town;
 		address.County = input.County;
-		address.Eircode = input.Eircode;
+		address.Postcode = input.Postcode;
 	}
 }
