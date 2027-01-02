@@ -29,6 +29,9 @@ public sealed class ListingConfiguration : EntityConfiguration<Listing>
 
 			table.HasCheckConstraint("ck_listings_asking_price_euro_required_unless_draft",
 				"status = 'draft' OR asking_price_euro IS NOT NULL");
+
+			table.HasCheckConstraint("ck_listings_published_at_required_unless_draft",
+				"status = 'draft' OR published_at IS NOT NULL");
 		});
 	}
 
@@ -51,6 +54,10 @@ public sealed class ListingConfiguration : EntityConfiguration<Listing>
 			.HasMaxLength(20)
 			.HasDefaultValue(ListingStatus.Draft)
 			.IsRequired();
+
+		builder.Property(listing => listing.PublishedAt)
+			.HasColumnName("published_at")
+			.HasColumnType("timestamp with time zone");
 	}
 
 	private static void ConfigureIndexes(EntityTypeBuilder<Listing> builder)

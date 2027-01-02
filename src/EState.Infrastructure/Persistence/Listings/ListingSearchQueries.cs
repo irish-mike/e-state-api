@@ -42,10 +42,10 @@ internal static class ListingSearchQueries
 	{
 		var sorted = sort switch
 		{
-			ListingSort.Oldest => listings.OrderBy(listing => listing.CreatedAt),
+			ListingSort.Oldest => listings.OrderBy(listing => listing.PublishedAt),
 			ListingSort.PriceLow => listings.OrderBy(listing => listing.AskingPriceEuro),
 			ListingSort.PriceHigh => listings.OrderByDescending(listing => listing.AskingPriceEuro),
-			_ => listings.OrderByDescending(listing => listing.CreatedAt)
+			_ => listings.OrderByDescending(listing => listing.PublishedAt)
 		};
 
 		return sorted.ThenBy(listing => listing.Id);

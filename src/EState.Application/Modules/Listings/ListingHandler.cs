@@ -49,4 +49,20 @@ public class ListingHandler(IListingWriter writer, IUnitOfWork unitOfWork)
 
 		return listing;
 	}
+
+	public async Task<PublishListingResult?> PublishListing(
+		Guid id,
+		string sellerIdentityId,
+		CancellationToken cancellationToken)
+	{
+		var listing = await writer.FindSellerListing(id, sellerIdentityId, cancellationToken);
+
+		if (listing is null)
+			return null;
+
+		var status = listing.Publish();
+		await unitOfWork.SaveChangesAsync(cancellationToken);
+
+		return new PublishListingResult(status, listing);
+	}
 }

@@ -24,6 +24,12 @@ public sealed class ListingEndpoints : ApiEndpointGroup
 			.Produces<ListingResponse>(StatusCodes.Status201Created)
 			.ProducesValidationProblem()
 			.ProducesProblem(StatusCodes.Status403Forbidden);
+
+		group.MapPost("/{id:guid}/publish", PublishListing)
+			.RequireSameOrigin()
+			.Produces<ListingResponse>()
+			.ProducesProblem(StatusCodes.Status404NotFound)
+			.ProducesProblem(StatusCodes.Status409Conflict);
 	}
 
 	private static async Task<IResult> GetListing(Guid id, ClaimsPrincipal principal, IListingReader reader)
@@ -54,5 +60,17 @@ public sealed class ListingEndpoints : ApiEndpointGroup
 		var listing = await listingHandler.CreateListing(seller.Id, request, cancellationToken);
 
 		return Results.Created($"/api/listing/{listing.Id}", listing.ToResponse(seller));
+	}
+
+	private static async Task<IResult> PublishListing(
+		Guid id,
+		ClaimsPrincipal principal,
+		ListingHandler handler,
+		CancellationToken cancellationToken)
+	{
+		var identityId = principal.GetRequiredIdentityId();
+		var result = await handler.PublishListing(id, identityId, cancellationToken);
+
+		return result.ToHttpResult();
 	}
 }

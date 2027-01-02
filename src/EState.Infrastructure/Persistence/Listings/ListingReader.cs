@@ -13,9 +13,7 @@ internal sealed class ListingReader(EStateDbContext db) : IListingReader
 		return db.Listings
 			.AsNoTracking()
 			.Where(listing => listing.Status != ListingStatus.Draft || listing.Seller.IdentityId == viewerIdentityId)
-			.Include(listing => listing.Property)
-			.ThenInclude(property => property.Address)
-			.Include(listing => listing.Seller)
+			.IncludeDetails()
 			.SingleOrDefaultAsync(listing => listing.Id == id);
 	}
 
@@ -30,9 +28,7 @@ internal sealed class ListingReader(EStateDbContext db) : IListingReader
 			.Where(listing => listing.Status == ListingStatus.Listed)
 			.ApplyFilters(filters, db.Offers)
 			.ApplySort(sort)
-			.Include(listing => listing.Property)
-			.ThenInclude(property => property.Address)
-			.Include(listing => listing.Seller)
+			.IncludeDetails()
 			.ToPage(pagination, cancellationToken);
 	}
 }

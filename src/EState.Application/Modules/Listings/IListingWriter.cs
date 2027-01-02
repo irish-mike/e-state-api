@@ -4,5 +4,7 @@ namespace EState.Application.Modules.Listings;
 
 public interface IListingWriter
 {
+	Task<Listing?> FindSellerListing(Guid id, string sellerIdentityId, CancellationToken cancellationToken);
+
 	void Add(Listing listing);
 }

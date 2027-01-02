@@ -12,4 +12,19 @@ public sealed class Listing : Entity
 	public User Seller { get; set; } = null!;
 	public int? AskingPriceEuro { get; set; }
 	public ListingStatus Status { get; private set; } = ListingStatus.Draft;
+	public DateTime? PublishedAt { get; private set; }
+
+	public PublishListingStatus Publish()
+	{
+		if (Status != ListingStatus.Draft)
+			return PublishListingStatus.NotDraft;
+
+		if (AskingPriceEuro is null)
+			return PublishListingStatus.AskingPriceRequired;
+
+		Status = ListingStatus.Listed;
+		PublishedAt = DateTime.UtcNow;
+
+		return PublishListingStatus.Published;
+	}
 }

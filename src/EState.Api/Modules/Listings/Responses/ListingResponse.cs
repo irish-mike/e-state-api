@@ -14,6 +14,7 @@ public sealed record ListingResponse(
 	int? ViewCount,
 	int QuestionCount,
 	int OfferCount,
+	DateTime? PublishedAt,
 	DateTime CreatedAt,
 	DateTime UpdatedAt,
 	PropertyResponse Property);
@@ -45,6 +46,7 @@ internal static class ListingResponseMapping
 			ViewCount: null,
 			QuestionCount: 0,
 			OfferCount: 0,
+			listing.PublishedAt,
 			listing.CreatedAt,
 			listing.UpdatedAt,
 			propertyResponse);
