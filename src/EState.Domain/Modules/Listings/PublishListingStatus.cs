@@ -4,5 +4,5 @@ public enum PublishListingStatus
 {
 	Published,
 	NotDraft,
-	AskingPriceRequired
+	Incomplete
 }

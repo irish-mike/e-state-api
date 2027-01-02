@@ -13,14 +13,15 @@ public sealed class Listing : Entity
 	public int? AskingPriceEuro { get; set; }
 	public ListingStatus Status { get; private set; } = ListingStatus.Draft;
 	public DateTime? PublishedAt { get; private set; }
+	public bool IsComplete => AskingPriceEuro is not null && !string.IsNullOrWhiteSpace(Property.Description);
 
 	public PublishListingStatus Publish()
 	{
 		if (Status != ListingStatus.Draft)
 			return PublishListingStatus.NotDraft;
 
-		if (AskingPriceEuro is null)
-			return PublishListingStatus.AskingPriceRequired;
+		if (!IsComplete)
+			return PublishListingStatus.Incomplete;
 
 		Status = ListingStatus.Listed;
 		PublishedAt = DateTime.UtcNow;

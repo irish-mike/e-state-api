@@ -29,10 +29,11 @@ public class ListingHandler(IListingReader reader, IListingWriter writer, IUnitO
 		if (listing is null)
 			return null;
 
-		if (listing.Status != ListingStatus.Draft && input.AskingPriceEuro is null)
-			return new UpdateListingResult(UpdateListingStatus.AskingPriceRequired, listing);
-
 		input.ApplyTo(listing);
+
+		if (listing.Status != ListingStatus.Draft && !listing.IsComplete)
+			return new UpdateListingResult(UpdateListingStatus.Incomplete, listing);
+
 		writer.MarkUpdated(listing);
 		await unitOfWork.SaveChangesAsync(cancellationToken);
 

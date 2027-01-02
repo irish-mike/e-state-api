@@ -18,8 +18,8 @@ internal static class ListingHttpResults
 		{
 			UpdateListingStatus.Updated =>
 				Results.Ok(listing.ToResponse(listing.Seller)),
-			UpdateListingStatus.AskingPriceRequired =>
-				ProblemResults.Conflict("asking_price_required", "A published listing needs an asking price."),
+			UpdateListingStatus.Incomplete =>
+				ProblemResults.Conflict("listing_incomplete", "A published listing needs an asking price and a description."),
 			_ => throw new UnreachableException()
 		};
 	}
@@ -37,8 +37,8 @@ internal static class ListingHttpResults
 				Results.Ok(listing.ToResponse(listing.Seller)),
 			PublishListingStatus.NotDraft =>
 				ProblemResults.Conflict("listing_not_draft", "Only draft listings can be published."),
-			PublishListingStatus.AskingPriceRequired =>
-				ProblemResults.Conflict("asking_price_required", "Add an asking price before publishing."),
+			PublishListingStatus.Incomplete =>
+				ProblemResults.Conflict("listing_incomplete", "Add an asking price and a description before publishing."),
 			_ => throw new UnreachableException()
 		};
 	}
