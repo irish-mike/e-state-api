@@ -479,7 +479,7 @@ The domain repeats essential invariant checks so invalid entities cannot be crea
 
 ### Create listing handler
 
-`ListingHandler.CreateListing` builds the domain `Address`, `Property`, and `Listing` from the input. It stages the listing through `IListingWriter` and saves once through `IUnitOfWork`.
+`ListingHandler.CreateListing` maps the input to a domain `Listing` with its `Property` and `Address`. It stages the listing through `IListingWriter` and saves once through `IUnitOfWork`.
 
 ### Shared input
 

@@ -2,6 +2,7 @@
 using System.Text.Json.Serialization;
 using EState.Application.Common;
 using EState.Domain.Modules.Addresses;
+using EState.Domain.Modules.Listings;
 using EState.Domain.Modules.Properties;
 
 namespace EState.Application.Modules.Listings;
@@ -59,5 +60,45 @@ public sealed record CreateListingInput
 		[Required(ErrorMessage = "Eircode is required.")]
 		[StringLength(Address.MaxEircodeLength)]
 		public required string Eircode { get; init; }
+	}
+}
+
+internal static class CreateListingInputMapping
+{
+	public static Listing ToListing(this CreateListingInput input, Guid sellerId)
+	{
+		return new Listing
+		{
+			SellerId = sellerId,
+			AskingPriceEuro = input.AskingPriceEuro,
+			Property = input.Property.ToProperty()
+		};
+	}
+
+	private static Property ToProperty(this CreateListingInput.PropertyInput input)
+	{
+		return new Property
+		{
+			PropertyType = EnumUtils.ToEnum<PropertyType>(input.PropertyType),
+			Bedrooms = input.Bedrooms,
+			Bathrooms = input.Bathrooms,
+			YearBuilt = input.YearBuilt,
+			BerRating = input.BerRating is null ? null : Enum.Parse<BerRating>(input.BerRating),
+			FloorAreaSqm = input.FloorAreaSqm,
+			Description = input.Description,
+			Address = input.Address.ToAddress()
+		};
+	}
+
+	private static Address ToAddress(this CreateListingInput.AddressInput input)
+	{
+		return new Address
+		{
+			Line1 = input.Line1,
+			Line2 = input.Line2,
+			Town = input.Town,
+			County = input.County,
+			Eircode = input.Eircode
+		};
 	}
 }

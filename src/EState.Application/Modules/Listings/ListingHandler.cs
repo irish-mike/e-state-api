@@ -1,8 +1,5 @@
 ﻿using EState.Application.Abstractions.Persistence;
-using EState.Application.Common;
-using EState.Domain.Modules.Addresses;
 using EState.Domain.Modules.Listings;
-using EState.Domain.Modules.Properties;
 
 namespace EState.Application.Modules.Listings;
 
@@ -13,36 +10,7 @@ public class ListingHandler(IListingReader reader, IListingWriter writer, IUnitO
 		CreateListingInput input,
 		CancellationToken cancellationToken)
 	{
-		var propertyInput = input.Property;
-		var addressInput = propertyInput.Address;
-
-		var address = new Address
-		{
-			Line1 = addressInput.Line1,
-			Line2 = addressInput.Line2,
-			Town = addressInput.Town,
-			County = addressInput.County,
-			Eircode = addressInput.Eircode
-		};
-
-		var property = new Property
-		{
-			PropertyType = EnumUtils.ToEnum<PropertyType>(propertyInput.PropertyType),
-			Bedrooms = propertyInput.Bedrooms,
-			Bathrooms = propertyInput.Bathrooms,
-			YearBuilt = propertyInput.YearBuilt,
-			BerRating = propertyInput.BerRating is null ? null : Enum.Parse<BerRating>(propertyInput.BerRating),
-			FloorAreaSqm = propertyInput.FloorAreaSqm,
-			Description = propertyInput.Description,
-			Address = address
-		};
-
-		var listing = new Listing
-		{
-			SellerId = sellerId,
-			AskingPriceEuro = input.AskingPriceEuro,
-			Property = property
-		};
+		var listing = input.ToListing(sellerId);
 
 		writer.Add(listing);
 		await unitOfWork.SaveChangesAsync(cancellationToken);
