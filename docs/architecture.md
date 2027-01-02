@@ -915,7 +915,7 @@ Do not use a URL version prefix. Add formal API versioning only when independent
 Use:
 
 - OpenAPI as the authoritative transport contract;
-- standard `ProblemDetails` error responses;
+- standard `ProblemDetails` responses for every error, including unexpected ones, with a stable `code` when the client needs to react to a specific failure;
 - UTC timestamps;
 - lowercase snake case for JSON property names and enum values;
 - explicit action endpoints for business workflows;

@@ -9,6 +9,7 @@ internal static class ApplicationBootstrapper
 	{
 		var builder = WebApplication.CreateBuilder(args);
 
+		builder.Services.AddApiErrorHandling();
 		builder.Services.AddApiDocumentation();
 		builder.Services.AddValidation();
 		builder.Services.AddApiAuthentication(builder.Configuration, builder.Environment);
@@ -18,6 +19,7 @@ internal static class ApplicationBootstrapper
 
 		var app = builder.Build();
 
+		app.UseApiErrorHandling();
 		app.UseForwardedHeaders(new ForwardedHeadersOptions
 		{
 			ForwardedHeaders = ForwardedHeaders.XForwardedHost | ForwardedHeaders.XForwardedProto
