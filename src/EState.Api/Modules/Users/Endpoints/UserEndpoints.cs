@@ -13,22 +13,20 @@ public sealed class UserEndpoints : ApiEndpointGroup
 	protected override void MapRoutes(RouteGroupBuilder group)
 	{
 		group.MapGet("/me", GetCurrentUser)
+			.AllowAnonymous()
 			.Produces<UserResponse>();
 
 		group.MapDelete("/me", DeleteCurrentUser)
-			.RequireAuthorization()
 			.RequireSameOrigin()
 			.Produces(StatusCodes.Status204NoContent);
 
 		group.MapPut("/me/profile", UpdateProfile)
-			.RequireAuthorization()
 			.RequireSameOrigin()
 			.Produces<UserResponse>()
 			.ProducesValidationProblem()
 			.ProducesProblem(StatusCodes.Status403Forbidden);
 
 		group.MapPost("/verify", VerifyUser)
-			.RequireAuthorization()
 			.RequireSameOrigin()
 			.Produces<UserResponse>()
 			.ProducesProblem(StatusCodes.Status403Forbidden);

@@ -15,11 +15,11 @@ public sealed class ListingEndpoints : ApiEndpointGroup
 	protected override void MapRoutes(RouteGroupBuilder group)
 	{
 		group.MapGet("/{id:guid}", GetListing)
+			.AllowAnonymous()
 			.Produces<ListingResponse>()
 			.Produces(StatusCodes.Status404NotFound);
 
 		group.MapPost("", CreateListing)
-			.RequireAuthorization()
 			.RequireSameOrigin()
 			.Produces<ListingResponse>(StatusCodes.Status201Created)
 			.ProducesValidationProblem()

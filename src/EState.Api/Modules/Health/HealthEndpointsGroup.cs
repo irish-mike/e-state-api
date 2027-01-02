@@ -6,8 +6,11 @@ namespace EState.Api.Modules.Health;
 public sealed class HealthEndpointsGroup : ApiEndpointGroup
 {
 	protected override string RoutePrefix => "health";
+
 	protected override void MapRoutes(RouteGroupBuilder group)
 	{
+		group.AllowAnonymous();
+
 		group.MapGet("", GetApiHealth);
 		group.MapGet("/db", GetDatabaseHealthAsync);
 	}

@@ -6,7 +6,9 @@ public abstract class ApiEndpointGroup
 
 	public void MapEndpoints(IEndpointRouteBuilder builder)
 	{
-		var group = builder.MapGroup($"/api/{RoutePrefix}");
+		var group = builder.MapGroup($"/api/{RoutePrefix}")
+			.RequireAuthorization();
+
 		MapRoutes(group);
 	}
 

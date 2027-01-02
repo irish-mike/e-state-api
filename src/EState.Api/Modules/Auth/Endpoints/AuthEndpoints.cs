@@ -12,6 +12,8 @@ public sealed class AuthEndpoints : ApiEndpointGroup
 
 	protected override void MapRoutes(RouteGroupBuilder group)
 	{
+		group.AllowAnonymous();
+
 		group.MapGet("/login", Login);
 		group.MapGet("/signup", SignUp);
 		group.MapPost("/logout", Logout)

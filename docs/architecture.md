@@ -291,7 +291,9 @@ public abstract class ApiEndpointGroup
 
     public void MapEndpoints(IEndpointRouteBuilder builder)
     {
-        var group = builder.MapGroup($"/api/{RoutePrefix}");
+        var group = builder.MapGroup($"/api/{RoutePrefix}")
+            .RequireAuthorization();
+
         MapRoutes(group);
     }
 
@@ -569,12 +571,10 @@ public sealed class ListingEndpoints : ApiEndpointGroup
     protected override void MapRoutes(RouteGroupBuilder group)
     {
         group.MapGet("/{id:guid}", GetListing)
-            .RequireAuthorization()
             .Produces<GetListingResult>()
             .Produces(StatusCodes.Status404NotFound);
 
         group.MapPost("", CreateListing)
-            .RequireAuthorization()
             .Produces<ListingResponse>(StatusCodes.Status201Created)
             .ProducesValidationProblem();
     }
@@ -614,7 +614,7 @@ public sealed class ListingEndpoints : ApiEndpointGroup
 }
 ```
 
-Both routes require authentication in this seller-facing example. Use the actual authorization policy and transport models of the feature being implemented; a public listing endpoint may allow anonymous access but must still enforce its public visibility rules. Use the application result directly as the HTTP response only when its shape matches the intended transport contract.
+Both routes require authentication in this seller-facing example, because every endpoint group does by default. Use the actual authorization policy and transport models of the feature being implemented; a public listing endpoint may use `AllowAnonymous()` but must still enforce its public visibility rules. Use the application result directly as the HTTP response only when its shape matches the intended transport contract.
 
 Register the endpoint group at startup, for example:
 
@@ -919,7 +919,7 @@ Use:
 - UTC timestamps;
 - lowercase snake case for JSON property names and enum values;
 - explicit action endpoints for business workflows;
-- authorization on every protected endpoint;
+- sign-in required on every endpoint by default, with public routes marked `AllowAnonymous()`;
 - optimistic concurrency and database constraints for important workflows.
 
 ### Resource paths

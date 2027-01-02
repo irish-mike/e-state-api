@@ -16,6 +16,7 @@ public sealed class ListingsEndpoints : ApiEndpointGroup
 	protected override void MapRoutes(RouteGroupBuilder group)
 	{
 		group.MapGet("", GetListings)
+			.AllowAnonymous()
 			.Produces<PaginatedResponse<ListingResponse>>()
 			.ProducesValidationProblem();
 	}
