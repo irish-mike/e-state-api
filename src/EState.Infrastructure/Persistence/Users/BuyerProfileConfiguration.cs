@@ -3,7 +3,6 @@ using EState.Domain.Modules.Users;
 using EState.Infrastructure.Persistence.Shared;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace EState.Infrastructure.Persistence.Users;
 
@@ -38,16 +37,12 @@ public sealed class BuyerProfileConfiguration : EntityConfiguration<BuyerProfile
 
 		builder.Property(profile => profile.BuyerType)
 			.HasColumnName("buyer_type")
-			.HasConversion(new ValueConverter<BuyerType, string>(
-				value => EnumUtils.ToSnakeCase(value),
-				value => EnumUtils.ToEnum<BuyerType>(value)))
+			.HasConversion(new SnakeCaseEnumConverter<BuyerType>())
 			.HasMaxLength(30);
 
 		builder.Property(profile => profile.BuyingPosition)
 			.HasColumnName("buying_position")
-			.HasConversion(new ValueConverter<BuyingPosition, string>(
-				value => EnumUtils.ToSnakeCase(value),
-				value => EnumUtils.ToEnum<BuyingPosition>(value)))
+			.HasConversion(new SnakeCaseEnumConverter<BuyingPosition>())
 			.HasMaxLength(30);
 	}
 

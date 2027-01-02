@@ -45,9 +45,7 @@ public sealed class OfferConfiguration : EntityConfiguration<Offer>
 
 		builder.Property(offer => offer.Status)
 			.HasColumnName("status")
-			.HasConversion(
-				value => EnumUtils.ToSnakeCase(value),
-				value => EnumUtils.ToEnum<OfferStatus>(value))
+			.HasConversion(new SnakeCaseEnumConverter<OfferStatus>())
 			.HasMaxLength(20)
 			.HasDefaultValue(OfferStatus.Pending)
 			.IsRequired();

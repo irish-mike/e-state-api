@@ -48,9 +48,7 @@ public sealed class ListingConfiguration : EntityConfiguration<Listing>
 
 		builder.Property(listing => listing.Status)
 			.HasColumnName("status")
-			.HasConversion(
-				value => EnumUtils.ToSnakeCase(value),
-				value => Enum.Parse<ListingStatus>(value, true))
+			.HasConversion(new SnakeCaseEnumConverter<ListingStatus>())
 			.HasMaxLength(20)
 			.HasDefaultValue(ListingStatus.Draft)
 			.IsRequired();

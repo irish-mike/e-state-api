@@ -45,9 +45,7 @@ public sealed class PropertyConfiguration : EntityConfiguration<Property>
 
 		builder.Property(property => property.PropertyType)
 			.HasColumnName("property_type")
-			.HasConversion(
-				value => EnumUtils.ToSnakeCase(value),
-				value => Enum.Parse<PropertyType>(value.Replace("_", string.Empty), true))
+			.HasConversion(new SnakeCaseEnumConverter<PropertyType>())
 			.HasMaxLength(30)
 			.IsRequired();
 
